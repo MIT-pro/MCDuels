@@ -2505,7 +2505,7 @@ function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1
  zEv({t:'gs',k,x:+eye[0].toFixed(2),y:+eye[1].toFixed(2),z:+eye[2].toFixed(2),dx:+L[0].toFixed(3),dy:+L[1].toFixed(3),dz:+L[2].toFixed(3),d:+d0.toFixed(1)});
  return 1}
 {const _t=tick;tick=function(){_t();const k=hk(),g=GUNS[k];if(g&&g.au&&pr('atk')&&locked&&!invOpen&&!eatHand&&!shdHand&&!bwHand)gunFire(k,[-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)],[P.p[0],P.p[1]+1.62,P.p[2]],'main');
- if(GN.rl&&tk>=GN.rl){GN.a[GN.rk]=GUNS[GN.rk].mag;GN.rl=0;if(GN.qk&&GN.qk==hk()&&locked){const q=GN.qk;GN.qk=null;gunFire(q,[-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)],[P.p[0],P.p[1]+1.62,P.p[2]],'main')}}else if(GN.rl&&hk()!=GN.rk&&offK()!=GN.rk){GN.rl=0;GN.qk=null}
+ if(GN.rl&&tk>=GN.rl){GN.a[GN.rk]=GUNS[GN.rk].mag;GN.rl=0;if(GN.qk&&GN.qk==hk()&&locked){const q=GN.qk;GN.qk=null;gunFire(q,[-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)],[P.p[0],P.p[1]+1.62,P.p[2]],'main')}}else if(GN.rl&&hk()!=GN.rk&&offK()!=GN.rk){GN.rl=0;GN.qk=null;GN.cd=tk}
  if(g&&!GN.sl[k])gunSndLoad(k);if(hk()!==GN.lk){GN.lk=hk();if(GUNS[GN.lk])gunDraw();else if(NADES[GN.lk]&&NDS.dr<tk)NDS.dr=tk+9}nadeHold();nadeTick();gunDebrisTick();gunBoomTick()}}
 {const _u=useItem;useItem=function(k,h,L,e){return GUNS[k]?1:NADES[k]?nadeBegin(k,'u'):_u(k,h,L,e)}}
 {const _m=zMainUse;zMainUse=function(k,L,e){return GUNS[k]||NADES[k]?true:_m(k,L,e)}}
@@ -3011,10 +3011,14 @@ function gbPts(n,base){const out=[],used=[[base.x,base.z]],had=!!NAV;if(!NAV)gun
   const p=[cx-off+.5,y,cz-off+.5];if(col(p,.3,1.8))continue;if(used.some(q=>Math.abs(q[0]-p[0])<1.01&&Math.abs(q[1]-p[2])<1.01))continue;used.push([p[0],p[2]]);out.push(p)}
  while(out.length<n)out.push([base.x+(Math.random()-.5)*3,base.y,base.z+(Math.random()-.5)*3]);if(!had){NAV=null;GNV.goal=-1}   // the grid was built with the spawn cage up: throw it away, the bots build it again once the cage is gone
  return out}
-function gbReset(full){if(full)GB.k=0;GB.pDead=0;GBS.planned=0;GBS.groups=[];GBS.know={p:null,t:-999,src:'',by:-1};GBS.contact=0;BG.ta=null;GB.bots.length=0;GB.on=0;GB.hl.length=0;GB.zm=(gm=='gun'&&fight&&GSP&&GTR&&(online?gbOnZM():GZM))?1:0;GB.co=(online&&GB.zm)?1:0;GB.down=0;GB.zN=GB.zm?(online?gbOnZN():GZN):0;GPMX=GB.zm?Math.max(100,GB.zN*4):20;if(GB.zm)PHP=GPMX;else if(PHP>20)PHP=20;GB.tot=0;   // you get one totem for every 3 bots (rounded up); the first is in your offhand, the rest are spares that move into it after each pop
+function gbReset(full){if(full)GB.k=0;GB.pDead=0;GBS.planned=0;GBS.groups=[];GBS.know={p:null,t:-999,src:'',by:-1};GBS.contact=0;BG.ta=null;GB.bots.length=0;GB.on=0;GB.hl.length=0;GB.zm=(gm=='gun'&&fight&&GSP&&GTR&&(online?gbOnZM():GZM))?1:0;GB.bm=(gm=='gun'&&fight&&GSP&&GTR&&!GB.zm&&gbOnBM())?1:0;GB.co=(online&&(GB.zm||GB.bm))?1:0;GB.down=0;GB.zN=GB.zm?(online?gbOnZN():GZN):GB.bm?2:0;GPMX=GB.zm?Math.max(100,GB.zN*4):20;if(GB.zm)PHP=GPMX;else if(PHP>20)PHP=20;GB.tot=0;   // you get one totem for every 3 bots (rounded up); the first is in your offhand, the rest are spares that move into it after each pop
 
  if(GB.zm){if(GZ){GZ.pln=[null,null];GZ.al=0}const base=GSP.c,n=GB.zN;if(!online||mpRole==1){const pts=gzPts(n,base);for(let i=0;i<n;i++){const p=pts[i];GB.bots.push(gzNew(i+1,{x:p[0],y:p[1],z:p[2],yaw:base.yaw}))}}GB.on=1;
   if(online){GB.rid++;GB.cfg=gbCfg();GB.rw=null;GB.zhL=[];GB.bhL=[];if(mpRole==2){for(const[dx,dz]of[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.2,1.2],[-1.2,-1.2]]){const q=[P.p[0]+dx,P.p[1],P.p[2]+dz];if(!col(q,.3,1.8)){P.p=q;P.pp=q.slice();break}}}}else{GB.pDead=1;gbPark()}}   // zombie mode: the normal bot sits out, every opponent is a zombie
+ else if(GB.bm){if(GW.gd0===undefined){GW.gd0=gd;GW.gbn0=GBN}gd=5;const base=GSP.c,n=GB.zN,tm=3-gbOnTeams().me;   // both players are on the same team: as many expert bots as players fill the other team
+  if(mpRole==1){const pts=gbPts(n,base);for(let i=0;i<n;i++){const p=pts[i],b=gbNew(i+1,{x:p[0],y:p[1],z:p[2],yaw:base.yaw},tm);b.BG.nd={he:0,fl:0,sm:0};GB.bots.push(b)}}
+  GB.on=1;GB.rid++;GB.cfg=gbCfg();GB.rw=null;GB.zhL=[];GB.bhL=[];
+  if(mpRole==2){for(const[dx,dz]of[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.2,1.2],[-1.2,-1.2]]){const q=[P.p[0]+dx,P.p[1],P.p[2]+dz];if(!col(q,.3,1.8)){P.p=q;P.pp=q.slice();break}}}}
  else if(gm=='gun'&&!online&&fight&&GBN>1&&GSP&&GTR){const base=GT==2?GSP.t:GSP.c,n=GBN-1,pts=gbPts(n,base);for(let i=0;i<n;i++){const p=pts[i];GB.bots.push(gbNew(i+2,{x:p[0],y:p[1],z:p[2],yaw:base.yaw},3-GT))}GB.on=1}
  gbDraw()}
 // ---- swapping a bot in and out of the globals the AI reads
@@ -3030,7 +3034,7 @@ function gbTick(){GB.snd=0;GB.fx=0;const A=GB.bots;if(GB.zm)gzPrep();
  for(let i=0;i<A.length;i++){const a=A[i];if(a.dead)continue;a.N.pp=a.N.p.slice();if(a.N.fl>0)a.N.fl--;
   for(let j=i+1;j<A.length;j++){const c=A[j];if(c.dead)continue;const dx=c.N.p[0]-a.N.p[0],dz=c.N.p[2]-a.N.p[2],d2=dx*dx+dz*dz;if(d2<.4&&Math.abs(a.N.p[1]-c.N.p[1])<1.5){const d=Math.sqrt(d2)||.01,f=.02/d;a.N.v[0]-=dx*f;a.N.v[2]-=dz*f;c.N.v[0]+=dx*f;c.N.v[2]+=dz*f}}
   if(a.z){try{gzTick(a)}catch(e){if(!GB.err++)console.error('zombie',e)}continue}
-  gbIn(a);try{gunBotTick();gbPhys(a)}catch(e){if(!GB.err++)console.error('bot',e)}finally{gbOut(a)}}}
+  gbIn(a);try{gbAim(a);gbPhys(a)}catch(e){if(!GB.err++)console.error('bot',e)}finally{gbOut(a)}}}
 // the normal bot is out of the round while others are still alive: park it far away so nothing can hit it
 function gbPark(){N.p=[0,300,0];N.pp=[0,300,0];N.v=[0,0,0];N.hit=[0,0,0]}
 // ---- being shot: the nearest body on the line takes the bullet
@@ -3057,9 +3061,10 @@ function gbDraw(){if(!GB.im&&!GB.bots.length)return;gbMesh();const show=GB.on&&!
    im.setMatrixAt(n,GBM);im.setColorAt(n,e.fl>0?GBC.f:b.z?(k=='t'?GZC.t:k=='l'?GZC.l:k=='g'?GZC.g:GZC.h):k=='t'?(b.team==1?GBC.t1:GBC.t2):GBC[k])}n++}
  for(const im of GB.im){im.count=n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}
 // ---- who is on which team (the list Tab shows). Online: with two players the team numbers only label them; if both pick the same team the later joiner is moved to the other one
-function gbOnTeams(){const o=mpOpp&&mpOpp.presence;let op=o&&(o.tm==1||o.tm==2)?o.tm:3-GT,me=GT;if(o&&op==me){if(mpRole==2)me=3-me;else op=3-op}return{me,op}}
+function gbOnTeams(){const o=mpOpp&&mpOpp.presence;return{me:GT,op:o&&(o.tm==1||o.tm==2)?o.tm:3-GT}}   // same team = team mates against bots, different teams = a duel
+function gbOnBM(){const o=mpOpp&&mpOpp.presence;return online&&gm=='gun'&&!gbOnZM()&&!!o&&(o.tm==1||o.tm==2)&&o.tm==GT}
 function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
- if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;put(1,{n:'You',a:!GB.down,me:1});if(o)put(1,{n:'Team mate',a:!o.dw});put(2,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
+ if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:'You',a:!GB.down,me:1});if(o)put(m0,{n:'Team mate',a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
  else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:'You',a:PHP>0,me:1});if(o)put(tt.op,{n:'Opponent',a:1})}
  else{put(GT,{n:'You',a:PHP>0,me:1,k:GB.k});const bt=3-GT;
   if(gm=='gun'&&GB.zm){const al=GB.bots.filter(b=>!b.dead).length;put(bt,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
@@ -3067,7 +3072,7 @@ function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
   else put(bt,{n:'Bot ('+['Easy','Normal','Normal','Normal','Hard','Expert'][gd]+')',a:BHP>0})}
  return R}
 function gbHud(){if(REP.on||!fight)return;const w=innerWidth,h=innerHeight;
- if(gm=='gun'&&(!online||GB.co)&&GB.on&&rd.st!='cage'){const al=GB.bots.filter(b=>!b.dead).length+(GB.pDead||GB.zm?0:1),tx=(GB.zm?'Zombies left: ':'Bots left: ')+al+' / '+(GB.zm?GB.zN:GBN);g2.textAlign='center';g2.font='bold 14px MCF,Trebuchet MS,sans-serif';g2.fillStyle='#000';g2.fillText(tx,w/2+1,57);g2.fillStyle='#ffd24a';g2.fillText(tx,w/2,56);g2.textAlign='left'}
+ if(gm=='gun'&&(!online||GB.co)&&GB.on&&rd.st!='cage'){const al=GB.bots.filter(b=>!b.dead).length+(GB.pDead||GB.zm||GB.bm?0:1),tx=(GB.zm?'Zombies left: ':'Bots left: ')+al+' / '+(GB.zm||GB.bm?GB.zN:GBN);g2.textAlign='center';g2.font='bold 14px MCF,Trebuchet MS,sans-serif';g2.fillStyle='#000';g2.fillText(tx,w/2+1,57);g2.fillStyle='#ffd24a';g2.fillText(tx,w/2,56);g2.textAlign='left'}
  if(!GB.tab||!locked)return;const R=gbRoster(),pw=Math.min(w-24,820),half=pw/2-12,py=Math.max(60,h*.12),per=Math.max(4,Math.min(14,Math.floor((h-py-110)/16)));
  const rows=Math.min(per,Math.max(R[0].length,R[1].length,1)),ph=64+rows*16;
  g2.fillStyle='rgba(0,0,0,.62)';g2.fillRect((w-pw)/2,py,pw,ph);g2.textAlign='left';
@@ -3234,7 +3239,7 @@ function gzPts(n,base){   // zombie spawn points: spread over the whole area aro
  while(out.length<n)out.push([base.x+(Math.random()-.5)*6,base.y,base.z+(Math.random()-.5)*6]);
  for(let i=out.length-1;i>0;i--){const j=Math.random()*(i+1)|0,t=out[i];out[i]=out[j];out[j]=t}
  if(!had){NAV=null;GNV.goal=-1}return out}
-function gzNew(id,pt){return{id,z:1,pd:-1,arr:0,lat:Math.random()*2-1,sp:.93+Math.random()*.14,N:{p:[pt.x,pt.y,pt.z],v:[0,0,0],og:1,hit:[0,0,0],inv:0,fl:0,dis:0,th:0,stop:0,run:0,fall:0,t:0,h:0,spd:1,jump:0,pp:[pt.x,pt.y,pt.z],rot:pt.yaw+Math.PI},hp:20,dead:0,team:2,cd:8+(Math.random()*20|0),combo:0,la:-99,sw:0,swt:0,swd:0,sa:0,esc:0,sd:Math.random()<.5?-1:1,mx:pt.x,mz:pt.z,sv:null}}
+function gzNew(id,pt){return{id,z:1,pd:-1,arr:0,lat:Math.random()*2-1,sp:.93+Math.random()*.14,N:{p:[pt.x,pt.y,pt.z],v:[0,0,0],og:1,hit:[0,0,0],inv:0,fl:0,dis:0,th:0,stop:0,run:0,fall:0,t:0,h:0,spd:1,jump:0,pp:[pt.x,pt.y,pt.z],rot:pt.yaw+Math.PI},hp:10,dead:0,team:2,cd:8+(Math.random()*20|0),combo:0,la:-99,sw:0,swt:0,swd:0,sa:0,esc:0,sd:Math.random()<.5?-1:1,mx:pt.x,mz:pt.z,sv:null}}
 // who the zombies hunt: you (and, online, the other player). One distance field per target, shared by every zombie.
 var GZ={tg:[],pln:[null,null],al:0,zs:[]};   // pln = the group plan per target (where the flank spots are, who goes where, when they all rush); al = tick of the last time a zombie got hurt
 function gzPrep(){GZ.tg=[];GZ.h=null;if(rd.st!='fight')return;GZ.h=new Map();for(const z of GB.bots){if(z.dead||!z.z)continue;const k=Math.floor(z.N.p[0]/2)+','+Math.floor(z.N.p[2]/2);let a=GZ.h.get(k);if(!a)GZ.h.set(k,a=[]);a.push(z)}if(!NAV)gunNavBuild();const add=(p,yw,hp,guest)=>{if(hp<=0)return;const nd=gunNavNode(p[0],p[1],p[2]);let f=null;if(nd>=0){f=gbField(nd);GZ.last=GZ.last||{};GZ.last[guest?1:0]=f}else f=GZ.last&&GZ.last[guest?1:0];GZ.tg.push({p,yaw:yw,f,guest})};
@@ -3296,15 +3301,15 @@ function gzHit(b,T){const e=b.N,dmg=b.swd;if(!T.guest){P.inv=0;P.ld=0;hurtP(dmg,
 // Both players are Team 1 (no friendly fire), the zombies are Team 2. The zombie count is the average of both players' votes. A player who dies is "down" until the round ends: the round is lost when both are down, won when every zombie is dead.
 Object.assign(GB,{co:0,down:0,rid:0,hrid:-1,bqN:0,zhN:0,bhN:0,zhL:[],bhL:[],lastZh:0,lastBh:0,lastRw:0,lastBq:-1,rwN:0,rw:null,gDown:0,zN:0,cfg:'',ss:Math.random().toString(36).slice(2,8),pss:'',erOrig:GB.erOrig});
 function gbOnZM(){return online&&gm=='gun'&&!!(mpRole==1?GZM:(mpOpp&&mpOpp.presence&&mpOpp.presence.zm))}
-function gbCoNow(){return gbOnZM()}
+function gbCoNow(){return gbOnZM()||gbOnBM()}
 function gbOnZN(){const v=[GZN],o=mpOpp&&mpOpp.presence;if(o&&+o.zv>0)v.push(+o.zv);return Math.max(1,Math.min(100,Math.round(v.reduce((a,b)=>a+b,0)/v.length)))}
-function gbCfg(){return gbOnZM()?'z'+gbOnZN():''}
+function gbCfg(){return gbOnZM()?'z'+gbOnZN():gbOnBM()?'b':''}
 function gbEnc(){const A=GB.bots.filter(b=>!b.dead),u=new Uint8Array(A.length*8);let o=0;
  for(const b of A){const e=b.N,x=Math.max(0,Math.min(65535,Math.round(e.p[0]*16+16384))),z=Math.max(0,Math.min(65535,Math.round(e.p[2]*16+16384))),y=Math.max(0,Math.min(255,Math.round((e.p[1]+16)*4))),r=Math.round((((e.rot%6.2832)+6.2832)%6.2832)/6.2832*255)&255,f=(b.sa>0?Math.min(15,b.sa):0)|(e.fl>0?16:0);
   u[o++]=b.id;u[o++]=x>>8;u[o++]=x&255;u[o++]=z>>8;u[o++]=z&255;u[o++]=y;u[o++]=r;u[o++]=f}
  let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function gbDec(str){const s=atob(str),out=[],c=(i,j)=>s.charCodeAt(i+j);for(let i=0;i+7<s.length;i+=8)out.push({id:c(i,0),x:((c(i,1)<<8)|c(i,2))/16-1024,z:((c(i,3)<<8)|c(i,4))/16-1024,y:c(i,5)/4-16,rot:c(i,6)/255*6.2832,f:c(i,7)});return out}
-function gbApplySnap(o){const seen=new Set();for(const q of gbDec(o.bz)){seen.add(q.id);let b=GB.bots.find(x=>x.id==q.id);if(!b){b=gzNew(q.id,{x:q.x,y:q.y,z:q.z,yaw:0});b.rep=1;GB.bots.push(b)}
+function gbApplySnap(o){const seen=new Set();for(const q of gbDec(o.bz)){seen.add(q.id);let b=GB.bots.find(x=>x.id==q.id);if(!b){b=gzNew(q.id,{x:q.x,y:q.y,z:q.z,yaw:0});if(GB.bm){b.z=0;b.team=3-gbOnTeams().me}b.rep=1;GB.bots.push(b)}
   const e=b.N;b.tp=[q.x,q.y,q.z];e.rot=q.rot;b.sa=q.f&15;e.fl=(q.f&16)?6:0}
  for(const b of GB.bots)if(!seen.has(b.id))b.dead=1;if(+o.zn)GB.zN=+o.zn;GB.on=1}
 function gbRepTick(){for(const b of GB.bots){if(b.dead)continue;const e=b.N;e.pp=e.p.slice();if(b.tp){e.p[0]+=(b.tp[0]-e.p[0])*.45;e.p[1]+=(b.tp[1]-e.p[1])*.45;e.p[2]+=(b.tp[2]-e.p[2])*.45}}}
@@ -3372,7 +3377,7 @@ function gwShow(o){const e=gwUI();if(e.style.display!='flex'){e.style.display='f
  const z=!!o.zm,ht=o.tm==2?2:1;
  e.querySelector('#gwtm').style.display=z?'none':'';e.querySelector('#gwzm').style.display=z?'':'none';
  e.querySelector('#gwt').textContent=z?'A zombie round is running':'A round is in progress';
- e.querySelector('#gws').textContent=z?'Vote for the number of zombies. When this round ends the number becomes the average of the votes and you join the fight.':'The host is on Team '+ht+'. Pick your team now. When this round ends you join the next one (if you pick the host\u2019s team you are put on the other team).';
+ e.querySelector('#gws').textContent=z?'Vote for the number of zombies. When this round ends the number becomes the average of the votes and you join the fight.':'The host is on Team '+ht+'. Pick your team now. The same team as the host: you fight expert bots together. The other team: a duel against the host. You join when this round ends.';
  gwSync()}
 function gwHide(){const e=document.getElementById('gwx');if(e)e.style.display='none'}
 {const _mt3=mpTick;mpTick=function(){const o=mpOpp&&mpOpp.presence;
@@ -3381,4 +3386,17 @@ function gwHide(){const e=document.getElementById('gwx');if(e)e.style.display='n
  return _mt3()}}
 {const _cl=cnxLeft;cnxLeft=function(){if(GW.host&&gm=='gun'&&(GW.pend||(online&&mpRole==1)))return gwLeft();return _cl()}}
 {const _rw=resetRound;resetRound=function(f){if(GW.pend&&!f&&rd.st=='over'&&gwReady()){gwAdmit();return}return _rw(f)}}
+
+// ---- team mates against bots: every bot picks the nearest player that is still up (you or your team mate) and shoots at him. A bullet that hits the team mate is sent to him like a zombie bite.
+function gbAim(b){
+ if(!(GB.bm&&online)){gunBotTick();return}
+ const G=b.sv&&b.sv.N,o=mpOpp&&mpOpp.presence,gUp=!!(G&&o&&!GB.gDown),hUp=!GB.down;
+ if(!gUp&&!hUp)return;
+ let t=gUp?1:0;
+ if(gUp&&hUp){if(b.tg===undefined||tk>=(b.tgT|0)){const dh=Math.hypot(P.p[0]-N.p[0],P.p[2]-N.p[2]),dg=Math.hypot(G.p[0]-N.p[0],G.p[2]-N.p[2]);b.tg=dg<dh?1:0;b.tgT=tk+30}t=b.tg}
+ if(!t){gunBotTick();return}
+ const sp=P.p,spp=P.pp,sy=yaw,si=P.inv,sl=P.ld,v=G.v||[0,0,0];
+ P.p=G.p;P.pp=[G.p[0]-v[0],G.p[1]-v[1],G.p[2]-v[2]];yaw=(G.rot||0)-Math.PI;GB.tg=1;
+ try{gunBotTick()}finally{P.p=sp;P.pp=spp;yaw=sy;P.inv=si;P.ld=sl;GB.tg=0}}
+{const _h5=hurtP;hurtP=function(d,t,s,kb){if(GB.tg){if(GB.gzSend)GB.gzSend(d,t,s||[0,0,0]);return}return _h5(d,t,s,kb)}}
 </script></body></html>
