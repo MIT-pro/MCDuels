@@ -1038,6 +1038,7 @@ $('cnl').onclick=()=>{const bad=$('cnx').className=='bad';cnxHide();if(!bad)mpBy
 // ===== Quick match: public MQTT relays only introduce the two pages; game data goes peer to peer (WebRTC), with the relays as a fallback =====
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/'];
 let QR=null;
+var GW={host:0,pend:0,ch:0,was:0,sid:1,room:'',pubf:0,gd0:undefined,gbn0:1,sn:0,jn0:0};   // gun rooms: host = you made the room and play (against an expert bot) until a friend joins; pend = a friend is connected and waits for the round to end; ch = the waiting friend pressed Join
 function mqtt(url,sub,onmsg,st){let ws,buf=new Uint8Array(0),ka=null;const te=new TextEncoder(),td=new TextDecoder(),S=t=>{const b=te.encode(t);return[b.length>>8,b.length&255,...b]},L=n=>{const a=[];do{let b=n%128;n=Math.floor(n/128);a.push(n>0?b|128:b)}while(n>0);return a},
  P=(h,body)=>{if(ws&&ws.readyState==1)ws.send(Uint8Array.from([h,...L(body.length),...body]))},o={url,ok:0,buf(){return ws?ws.bufferedAmount:0},pub(topic,msg){P(0x30,[...S(topic),...te.encode(msg)])},close(){clearInterval(ka);try{ws.close()}catch(_){}}};
  try{ws=new WebSocket(url,'mqtt')}catch(e){setTimeout(()=>st(o,'error'),0);return o}
@@ -1051,15 +1052,15 @@ function mqtt(url,sub,onmsg,st){let ws,buf=new Uint8Array(0),ka=null;const te=ne
  return o}
 function qStop(){if(QR){lbGone(QR);clearInterval(QR.hi);clearTimeout(QR.to);clearTimeout(QR.fb);QR.conns.forEach(c=>c.close());QR=null}}
 function qSend(o){if(!QR)return;o.mid=Math.random().toString(36).slice(2);o.f=QR.me;const m=JSON.stringify(o),t='ldojo1/'+QR.om+'/'+QR.room;QR.conns.forEach(c=>c.ok&&c.pub(t,m))}
-function qHi(){if(QR&&!QR.peer&&QR.up){qSend({t:'hi'});lbAnn(QR)}}
-async function qJoin(pub){
+function qHi(){if(QR&&!QR.peer&&QR.up){qSend({t:'hi',h:QR.host?1:0});lbAnn(QR)}}
+async function qJoin(pub,host,keep){
  const room=($('qc').value||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);
  if(room.length<4){mpStatus('Room code: at least 4 letters or numbers.');return}
  try{localStorage.setItem('sdq',room)}catch(_){}
- mpLeave(1);const q=QR={room,om,me:Math.random().toString(36).slice(2,10),seen:new Set(),peer:null,role:0,conns:[],up:0,fail:0,hi:0,to:0,fb:0,rx:null,pub:!!pub,gone:0};
- cnxShow('','Connecting to a player…','');mpStatus('Connecting to the matchmaking relays…');
+ mpLeave(1);const q=QR={room,om,me:Math.random().toString(36).slice(2,10),seen:new Set(),peer:null,role:0,conns:[],up:0,fail:0,hi:0,to:0,fb:0,rx:null,pub:!!pub,gone:0,host:!!host&&om=='gun'};
+ if(q.host)gwOpen(q,keep);else{cnxShow('','Connecting to a player…','');mpStatus('Connecting to the matchmaking relays…')}
  BROKERS.forEach(u=>q.conns.push(mqtt(u,['ldojo1/+/'+room],(topic,txt)=>qMsg(q,topic,txt),(c,st)=>{if(QR!==q)return;
-  if(st=='open'){q.up++;if(q.up==1)mpStatus('Room “'+room+'” ('+om+'): waiting for your friend…');qHi()}
+  if(st=='open'){q.up++;if(q.up==1)mpStatus('Room “'+room+'” ('+om+'): '+(q.host?'open. Press Start and play against a bot, a friend can join at any time.':'waiting for your friend…'));qHi()}
   else if(st=='error'&&!c.dead){c.dead=1;q.fail++;if(q.fail==BROKERS.length&&!q.up)cnxFailMsg('Could not reach the matchmaking relays. Open the downloaded file, or use “Other ways to connect”.')}})));
  q.hi=setInterval(qHi,1500);
  q.to=setTimeout(()=>{if(QR===q&&!q.up&&q.fail<BROKERS.length)mpStatus('Still trying to reach the matchmaking relays…')},8000)}
@@ -1068,7 +1069,7 @@ async function qMsg(q,topic,txt){if(QR!==q||MR&&!q.rx)return;let m;try{m=JSON.pa
  const tom=topic.split('/')[1];if(tom!=q.om){if(m.t=='hi'&&!q.peer)mpStatus('Your friend picked the '+tom+' ruleset. Switch to it and Connect again.');return}
  if(m.t=='bye'){if(q.peer&&m.f===q.peer)cnxLeft();return}
  if(m.t=='g'){if(q.rx&&m.to===q.me)q.rx(m);return}
- if(m.t=='hi'){if(!q.peer&&q.me<m.f){q.peer=m.f;q.role=1;lbGone(q);qOffer(q)}return}
+ if(m.t=='hi'){if(!q.peer&&(q.host?(!m.h||q.me<m.f):(m.h?false:q.me<m.f))){q.peer=m.f;q.role=1;lbGone(q);qOffer(q)}return}
  if(m.t=='of'){if(m.to!==q.me||(q.peer&&q.peer!==m.f)||q.role==1)return;q.peer=m.f;q.role=2;lbGone(q);qAnswer(q,m);return}
  if(m.t=='an'){if(m.to!==q.me||!RT||q.role!=1)return;try{const o=await unpack(m.s);await RT.setRemoteDescription(o.d)}catch(e){mpStatus('Could not finish the handshake: '+(e&&e.message||e));cnxFail()}}}
 function qWatch(q){clearTimeout(q.fb);q.fb=setTimeout(()=>{if(QR===q&&!MR)qRelay(q)},9000)}
@@ -1079,7 +1080,7 @@ function qRelay(q){if(QR!==q||MR||!q.peer||q.dead)return;try{RT&&RT.close()}catc
  const me=q.role||1,p={isMe:false,sameTab:false,peer:me==1?2:1,presence:null},mine={isMe:true,sameTab:true,peer:me};let cb=null;const emit=()=>cb&&cb({peers:[mine].concat(p.presence?[p]:[])});
  q.rx=m=>{const f=!p.presence;p.presence=m.p;if(f)emit()};
  MR={onPeers:f=>{cb=f;emit()},presence:o=>{q.pt=(q.pt|0)+1;if(q.pt&1||q.conns.some(c=>c.ok&&c.buf()>16384))return Promise.resolve();qSend({t:'g',to:q.peer,p:o});return Promise.resolve()},bye:()=>qSend({t:'bye'}),leave:()=>qStop()};
- online=1;gm=om;mpOpp=null;mpSeen=null;setupMode();MR.onPeers(mpPeers);mpStatus('Connected through the relay ('+om+' duel). Press Start to play.');cnxOk()}
+ if(gwSolo()){GW.pend=1;GW.sn=0;GW.jn0=0;MR.onPeers(mpPeers);mpStatus('A friend joined (through the relay). They start when this round ends.')}else{online=1;gm=om;mpOpp=null;mpSeen=null;GW.pend=0;GW.ch=0;setupMode();MR.onPeers(mpPeers);mpStatus('Connected through the relay ('+om+' duel). Press Start to play.')}cnxOk()}
 
 let RT=null,ostep='';const iceCfg=r=>({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceTransportPolicy:r?'relay':'all'});
 async function zip(t){const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(t));w.close();let r='';new Uint8Array(await new Response(cs.readable).arrayBuffer()).forEach(x=>r+=String.fromCharCode(x));return btoa(r)}
@@ -1092,7 +1093,7 @@ function watch(pc){pc.oniceconnectionstatechange=()=>{const t=pc.iceConnectionSt
 function wire(dc,me){const q={isMe:false,sameTab:false,peer:me==1?2:1,presence:null},mine={isMe:true,sameTab:true,peer:me};let cb=null;const emit=()=>cb&&cb({peers:[mine].concat(q.presence?[q]:[])});
  dc.onmessage=e=>{let o;try{o=JSON.parse(e.data)}catch(_){return}if(o&&o.bye){q.presence=null;emit();cnxLeft();return}if(q.presence&&o.sq!==undefined&&q.presence.sq!==undefined&&o.sq<=q.presence.sq)return;const f=!q.presence;q.presence=o;if(f)emit()};
  dc.onclose=()=>{if(MR&&MR.dc!==dc)return;q.presence=null;emit();if(MR){mpStatus('Connection closed.');cnxLeft()}};
- dc.onopen=()=>{MR={onPeers:f=>{cb=f;emit()},presence:o=>{if(dc.readyState=='open'&&dc.bufferedAmount<16384)dc.send(JSON.stringify(o));return Promise.resolve()},dc,bye:()=>{if(dc.readyState=='open'){const m='{"bye":1}';dc.send(m);dc.send(m);dc.send(m)}},leave:()=>{try{dc.close()}catch(_){}}};online=1;gm=om;mpOpp=null;mpSeen=null;setupMode();MR.onPeers(mpPeers);$('ob').style.display='none';qStop();mpStatus('Connected directly ('+om+' duel). Press Start to play.');cnxOk()}}
+ dc.onopen=()=>{MR={onPeers:f=>{cb=f;emit()},presence:o=>{if(dc.readyState=='open'&&dc.bufferedAmount<16384)dc.send(JSON.stringify(o));return Promise.resolve()},dc,bye:()=>{if(dc.readyState=='open'){const m='{"bye":1}';dc.send(m);dc.send(m);dc.send(m)}},leave:()=>{try{dc.close()}catch(_){}}};if(gwSolo()){GW.pend=1;GW.sn=0;GW.jn0=0;MR.onPeers(mpPeers)}else{online=1;gm=om;mpOpp=null;mpSeen=null;GW.pend=0;GW.ch=0;setupMode();MR.onPeers(mpPeers)}$('ob').style.display='none';qStop();mpStatus(GW.pend?'A friend joined. They start when this round ends.':'Connected directly ('+om+' duel). Press Start to play.');cnxOk()}}
 async function mpHost(){mpLeave(1);try{const rl=$('orl').checked;RT=new RTCPeerConnection(iceCfg(rl));watch(RT);wire(RT.createDataChannel('duel',{ordered:false,maxRetransmits:0}),1);await RT.setLocalDescription(await RT.createOffer());mpStatus('Gathering connection info…');await gather(RT);
   $('ob').style.display='';ostep='host';$('ot').textContent='1) Send this code to your friend:';$('oa').readOnly=true;$('oa').value=await pack({d:RT.localDescription.toJSON(),om,rl});$('ot2').textContent='2) Paste their reply code here, then press Connect:';$('ob2').readOnly=false;$('ob2').value='';$('ogo').textContent='Connect';mpStatus('Your code has '+cc(RT)+'. Waiting for your friend’s reply code…')}catch(e){mpStatus('Could not start: '+(e&&e.message||e))}}
 function mpJoinUI(){mpLeave(1);$('ob').style.display='';ostep='join';$('ot').textContent='1) Paste the host’s code here:';$('oa').readOnly=false;$('oa').value='';$('ot2').textContent='2) Press Create reply, then send the code that appears here back to the host:';$('ob2').readOnly=true;$('ob2').value='';$('ogo').textContent='Create reply';mpStatus('Paste the host’s code.')}
@@ -1108,8 +1109,8 @@ function mpLan(){const room=om+'-'+(($('lc').value||'').toLowerCase().replace(/[
  MR={onPeers:f=>{cb=f;emit()},presence:o=>{fetch('send?room='+room+'&id='+id,{method:'POST',body:JSON.stringify({id,p:o}),keepalive:true}).catch(()=>{});return Promise.resolve()},bye:()=>{fetch('send?room='+room+'&id='+id,{method:'POST',body:JSON.stringify({id,p:{bye:1}}),keepalive:true}).catch(()=>{})},leave:()=>es.close()};
  online=1;gm=om;mpOpp=null;mpSeen=null;setupMode();MR.onPeers(mpPeers);mpStatus('Joined LAN room (pick the same ruleset as your opponent). Press Start.')}
 function mpCopy(){const t=ostep=='join'?$('ob2'):$('oa');t.select();try{navigator.clipboard.writeText(t.value);mpStatus('Code copied.')}catch(_){try{document.execCommand('copy')}catch(__){}}}
-function mpLeave(q){cnxHide();DR.on=0;$('drf').style.display='none';MOD={};qStop();if(MR){try{MR.leave()}catch(_){}}{const pc=RT;if(pc)setTimeout(()=>{try{pc.close()}catch(_){}},300)}RT=null;MR=null;ostep='';if(online){TRM.os='';TRS.concat(TK).forEach(k=>TRM.b[k]=null);trimApply();online=0;mpOpp=null;mpSeen=null;gm='practice';setupMode()}$('ob').style.display='none';if(!q)mpStatus('Left the duel.')}
-function mpPeers(ch){const me=ch.peers.find(p=>p.isMe&&p.sameTab),o=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.v==1);{const okp=o.filter(p=>p.presence.gv===GV),bad=o.find(p=>p.presence.gv!==GV);mpBad=bad?String(bad.presence.gv||'an older version'):'';mpOpp=okp[0]||null;if(bad&&!mpOpp)mpStatus('Different game version ('+mpBad+', yours '+GV+'). Use the same file.')}if(me&&mpOpp)mpRole=me.peer>mpOpp.peer?2:1;if(mpOpp&&mpOpp.peer!==mpSeen){mpSeen=mpOpp.peer;const q=mpOpp.presence;mpL.atk=q.an||0;mpL.hit=q.hn||0;mpL.wc=q.wn||0;mpL.dead=q.dn||0;mpL.pop=q.pn||0;mpL.pl=q.ln||0;mpL.xe=(q.xe||[]).reduce((a,e)=>Math.max(a,e.i||0),0);zClrG();resetRound(1);draftStart();mpStatus('Opponent connected. Good luck!')}if(!mpOpp&&mpSeen){mpSeen=null;mpStatus('Opponent left. Waiting…')}}
+function mpLeave(q){gwReset();cnxHide();DR.on=0;$('drf').style.display='none';MOD={};qStop();if(MR){try{MR.leave()}catch(_){}}{const pc=RT;if(pc)setTimeout(()=>{try{pc.close()}catch(_){}},300)}RT=null;MR=null;ostep='';if(online){TRM.os='';TRS.concat(TK).forEach(k=>TRM.b[k]=null);trimApply();online=0;mpOpp=null;mpSeen=null;gm='practice';setupMode()}$('ob').style.display='none';if(!q)mpStatus('Left the duel.')}
+function mpPeers(ch){const me=ch.peers.find(p=>p.isMe&&p.sameTab),o=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.v==1);{const okp=o.filter(p=>p.presence.gv===GV),bad=o.find(p=>p.presence.gv!==GV);mpBad=bad?String(bad.presence.gv||'an older version'):'';mpOpp=okp[0]||null;if(bad&&!mpOpp)mpStatus('Different game version ('+mpBad+', yours '+GV+'). Use the same file.')}if(me&&mpOpp)mpRole=me.peer>mpOpp.peer?2:1;if(GW.pend)return;if(mpOpp&&mpOpp.peer!==mpSeen){mpSeen=mpOpp.peer;const q=mpOpp.presence;mpL.atk=q.an||0;mpL.hit=q.hn||0;mpL.wc=q.wn||0;mpL.dead=q.dn||0;mpL.pop=q.pn||0;mpL.pl=q.ln||0;mpL.xe=(q.xe||[]).reduce((a,e)=>Math.max(a,e.i||0),0);zClrG();resetRound(1);draftStart();mpStatus('Opponent connected. Good luck!')}if(!mpOpp&&mpSeen){mpSeen=null;mpStatus('Opponent left. Waiting…')}}
 function mpTick(){if(!MR)return;
  try{MR.presence(mpPres()).catch(()=>{})}catch(_){}
  const o=mpOpp&&mpOpp.presence;if(!o)return;
@@ -1177,7 +1178,7 @@ function tick(){tk++;sKS=hk();if(rd.st=='draft')return;P.pp=P.p.slice();N.pp=N.p
  if(BT.rt>0)BT.rt--;for(const t in EF){const e=EF[t];if(e.spt>0&&--e.spt<=0)e.sp=0;if(e.stt>0&&--e.stt<=0)e.st=0}updPot();updXp();updArw();updCarts();updBurn();updDrops();mineTick();if(DRL.on)drillTick();for(const k in TO){const o=TO[k];if(o.fr>0)o.fr--;if(o.at>0&&--o.at==0)o.a=0;if(o.rg>0&&--o.rg%25==0){if(k=='p')PHP=Math.min(window.GPMX||20,PHP+1);else BHP=Math.min(20,BHP+1)}}
  // dummy
  N.inv=Math.max(0,N.inv-1);N.fl=Math.max(0,N.fl-1);N.dis=Math.max(0,N.dis-1);
- if(fight){if(online)mpTick();else if(gm!='bow'&&gm!='cart')botAI()}else if(npcMove){if(--N.t<=0){N.t=20+(Math.random()*40|0);N.th=Math.random()*6.28;N.stop=Math.random()<.25?8+(Math.random()*10|0):0;N.run=Math.random()<.2?1:0;N.jump=Math.random()<.2}
+ if(fight){if(online)mpTick();else{if(GW.pend)gwTick();if(gm!='bow'&&gm!='cart')botAI()}}else if(npcMove){if(--N.t<=0){N.t=20+(Math.random()*40|0);N.th=Math.random()*6.28;N.stop=Math.random()<.25?8+(Math.random()*10|0):0;N.run=Math.random()<.2?1:0;N.jump=Math.random()<.2}
   if(Math.hypot(N.p[0],N.p[2])>28)N.th=Math.atan2(-N.p[0],-N.p[2]);
   let dd=N.th-N.h;dd=Math.atan2(Math.sin(dd),Math.cos(dd));N.h+=Math.max(-.3,Math.min(.3,dd));
   const f=N.stop>0?0:Math.max(0,Math.cos(dd));if(N.stop>0)N.stop--;
@@ -1503,7 +1504,7 @@ function setupMode(){if(DRL.on)drillStop();repFlush();MM=null;if(!online)MOD={};
  if(fight)resetRound(1);else{cageFree();rd.st='fight';rd.go=0;zReset();zClrXp();XPV=0;zClrCart();CBL=0;bwHand=null;bwT=0;zClrArw();spawn();PHP=20;BHP=20;food=20;sat=5;eatHand=null;eatT=0;P.p=[0,0,10];P.v=[0,0,0];P.pp=P.p.slice();P.fall=0;P.gl=0;P.inv=0;yaw=0;pit=0;WC.forEach(w=>S.remove(w.m));WC.length=0;clrPrl()}
  renderMenu();saveM()}
 $('mm').onclick=e=>{e.stopPropagation();const b=e.target.closest&&e.target.closest('button');if(!b)return;
- if(b.dataset.om){om=b.dataset.om;document.querySelectorAll('[data-om]').forEach(x=>x.classList.toggle('on',x.dataset.om==om))}else if(b.id=='qj')qJoin();else if(b.id=='qpr'||b.id=='qpu'){lbHide();$('qc').value=Math.random().toString(36).slice(2,7).padEnd(5,'x');qJoin(b.id=='qpu')}else if(b.id=='qjl'){const w=$('lbw');if(w.style.display=='none'){w.style.display='';lbStart()}else lbHide()}else if(b.dataset.jr){om=b.dataset.jm;document.querySelectorAll('[data-om]').forEach(x=>x.classList.toggle('on',x.dataset.om==om));$('qc').value=b.dataset.jr;lbHide();qJoin(0)}else if(b.id=='lj')mpLan();else if(b.id=='oh')mpHost();else if(b.id=='oj')mpJoinUI();else if(b.id=='ogo')mpGo();else if(b.id=='ocp')mpCopy();else if(b.id=='ol'){mpBye();mpLeave()}else if(b.dataset.m){if(online){mpBye();mpLeave()}gm=b.dataset.m;setupMode()}else if(b.dataset.d!==undefined){gd=+b.dataset.d;if(fight)resetRound(1);renderMenu();saveM()}else if(b.id=='go')ov.onclick()};
+ if(b.dataset.om){om=b.dataset.om;document.querySelectorAll('[data-om]').forEach(x=>x.classList.toggle('on',x.dataset.om==om))}else if(b.id=='qj')qJoin();else if(b.id=='qpr'||b.id=='qpu'){lbHide();$('qc').value=Math.random().toString(36).slice(2,7).padEnd(5,'x');qJoin(b.id=='qpu',1)}else if(b.id=='qjl'){const w=$('lbw');if(w.style.display=='none'){w.style.display='';lbStart()}else lbHide()}else if(b.dataset.jr){om=b.dataset.jm;document.querySelectorAll('[data-om]').forEach(x=>x.classList.toggle('on',x.dataset.om==om));$('qc').value=b.dataset.jr;lbHide();qJoin(0)}else if(b.id=='lj')mpLan();else if(b.id=='oh')mpHost();else if(b.id=='oj')mpJoinUI();else if(b.id=='ogo')mpGo();else if(b.id=='ocp')mpCopy();else if(b.id=='ol'){mpBye();mpLeave()}else if(b.dataset.m){if(online){mpBye();mpLeave()}else if(GW.host){mpBye();mpLeave(1)}gm=b.dataset.m;setupMode()}else if(b.dataset.d!==undefined){gd=+b.dataset.d;if(fight)resetRound(1);renderMenu();saveM()}else if(b.id=='go')ov.onclick()};
 try{const q=JSON.parse(localStorage.getItem('sdm'));if(q){gm=q.gm=='bow'||q.gm=='cart'?'practice':(q.gm||'practice');gd=q.gd===undefined?3:(q.v==2?q.gd:[0,3,4,5,4,5][q.gd]||3)}}catch(_){}
 try{$('qc').value=localStorage.getItem('sdq')||''}catch(_){}
 try{setupMode()}catch(e){console.warn('saved mode failed, resetting',e);gm='practice';gd=3;try{localStorage.removeItem('sdm')}catch(_){}setupMode()}
@@ -3337,4 +3338,47 @@ gbMenu();
 
 // the first round was set up before the map existed (saved gun mode): set it up again now that the map and the spawns are there
 if(gm=='gun'&&GSP&&GTR&&fight&&!online)resetRound(1);
+
+// ===== Gun rooms without a queue. You make a room and play an expert bot at once; when a friend connects he picks a team (or votes for the zombies), waits for the end of the round and joins with the next one.
+function gwSolo(){return !!(QR&&QR.host&&gm=='gun'&&fight&&!online)}
+function gwOpen(q,keep){GW.host=1;GW.room=q.room;GW.pubf=q.pub?1:0;if(GW.gd0===undefined){GW.gd0=gd;GW.gbn0=GBN}gd=5;GBN=1;   // the bot that fills the empty place is an expert
+ if(!keep){gm='gun';setupMode()}else renderMenu();try{gbMenu()}catch(_){}mpStatus('Connecting to the matchmaking relays…')}
+function gwReset(){if(GW.gd0!==undefined){gd=GW.gd0;GBN=GW.gbn0;GW.gd0=undefined;try{gbMenu()}catch(_){}}GW.host=0;GW.pend=0;GW.ch=0;GW.was=0;gwHide()}
+function gwReady(){const o=mpOpp&&mpOpp.presence;return !!(o&&o.jn)}
+function gwTick(){if(!MR){GW.pend=0;return}
+ try{const p=mpPres();p.wt=1;p.sid=GW.sid;MR.presence(p).catch(()=>{})}catch(_){}
+ const o=mpOpp&&mpOpp.presence;if(o&&!GW.sn){GW.sn=1;lg('A player joined the room. They choose a team and start when this round ends.')}
+ const j=!!(o&&o.jn);if(j&&!GW.jn0)lg('The new player is ready and starts with the next round.');GW.jn0=j}
+function gwAdmit(){GW.pend=0;GW.sid++;GW.sn=0;online=1;mpSeen=null;if(MR)MR.onPeers(mpPeers)}   // the round is over: the friend takes the place of the bot (or joins the zombie fight with the voted number)
+function gwLeft(){const room=GW.room,pub=GW.pubf;try{MR&&MR.leave&&MR.leave()}catch(_){}const pc=RT;RT=null;if(pc)setTimeout(()=>{try{pc.close()}catch(_){}},300);MR=null;
+ if(online){TRM.os='';TRS.concat(TK).forEach(k=>TRM.b[k]=null);trimApply();online=0}
+ mpOpp=null;mpSeen=null;GW.pend=0;$('qc').value=room;lg('The other player left. You play against an expert bot again and the room is open.');qJoin(pub,1,1);resetRound(1)}
+function gwUI(){let e=document.getElementById('gwx');if(e)return e;e=document.createElement('div');e.id='gwx';
+ e.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(10,14,20,.88);display:none;align-items:center;justify-content:center;color:#eef2f6;font:16px "Trebuchet MS",Verdana,sans-serif;text-align:center;padding:20px;box-sizing:border-box';
+ e.innerHTML='<div style="background:#1a222c;border:2px solid #33404d;border-radius:10px;padding:20px 26px;max-width:460px"><div id="gwt" style="font-size:22px;font-weight:bold;margin-bottom:8px"></div><div id="gws" style="color:#a9b6c3;margin-bottom:14px;line-height:1.4"></div>'
+  +'<div id="gwtm" style="margin-bottom:14px"><button data-t="1">Team 1</button> <button data-t="2">Team 2</button></div>'
+  +'<div id="gwzm" style="margin-bottom:14px;display:none">Zombies: <input id="gwzn" type="range" min="1" max="100" step="1" style="vertical-align:middle"> <b id="gwzv"></b></div>'
+  +'<div><button id="gwj">Join at the end of the round</button> <button id="gwl">Leave</button></div></div>';
+ document.body.appendChild(e);for(const t of['click','mousedown','mouseup','keydown'])e.addEventListener(t,ev=>ev.stopPropagation());
+ e.querySelectorAll('#gwtm button').forEach(b=>b.onclick=()=>{GT=+b.dataset.t;gbSave();gwSync()});
+ e.querySelector('#gwzn').oninput=ev=>{GZN=Math.max(1,Math.min(100,+ev.target.value||10));gzSave();gwSync()};
+ e.querySelector('#gwj').onclick=()=>{GW.ch=GW.ch?0:1;gwSync()};
+ e.querySelector('#gwl').onclick=()=>{mpBye();mpLeave()};return e}
+function gwSync(){const e=document.getElementById('gwx');if(!e||e.style.display=='none')return;
+ e.querySelectorAll('#gwtm button').forEach(b=>{const on=+b.dataset.t==GT;b.style.borderColor=on?'#7ee787':'#3b4654';b.style.outline=on?'2px solid #7ee787':'none'});
+ const s=e.querySelector('#gwzn');if(document.activeElement!==s)s.value=GZN;e.querySelector('#gwzv').textContent=GZN;
+ const j=e.querySelector('#gwj');j.textContent=GW.ch?'Ready. Waiting for the round to end…':'Join at the end of the round';j.style.borderColor=GW.ch?'#7ee787':'#3b4654';j.style.outline=GW.ch?'2px solid #7ee787':'none'}
+function gwShow(o){const e=gwUI();if(e.style.display!='flex'){e.style.display='flex';try{document.exitPointerLock()}catch(_){}if(fb&&locked){locked=0;for(const c in K)K[c]=0;useHeld=0;ov.style.display=invOpen?'none':'flex'}}
+ const z=!!o.zm,ht=o.tm==2?2:1;
+ e.querySelector('#gwtm').style.display=z?'none':'';e.querySelector('#gwzm').style.display=z?'':'none';
+ e.querySelector('#gwt').textContent=z?'A zombie round is running':'A round is in progress';
+ e.querySelector('#gws').textContent=z?'Vote for the number of zombies. When this round ends the number becomes the average of the votes and you join the fight.':'The host is on Team '+ht+'. Pick your team now. When this round ends you join the next one (if you pick the host\u2019s team you are put on the other team).';
+ gwSync()}
+function gwHide(){const e=document.getElementById('gwx');if(e)e.style.display='none'}
+{const _mt3=mpTick;mpTick=function(){const o=mpOpp&&mpOpp.presence;
+ if(online&&mpRole==2&&gm=='gun'&&o&&o.wt==1){GW.was=1;try{const p=mpPres();p.jn=GW.ch?1:0;MR.presence(p).catch(()=>{})}catch(_){}gwShow(o);return}
+ if(GW.was){GW.was=0;gwHide();GW.ch=0;resetRound(1)}   // the host started the next round and let us in
+ return _mt3()}}
+{const _cl=cnxLeft;cnxLeft=function(){if(GW.host&&gm=='gun'&&(GW.pend||(online&&mpRole==1)))return gwLeft();return _cl()}}
+{const _rw=resetRound;resetRound=function(f){if(GW.pend&&!f&&rd.st=='over'&&gwReady()){gwAdmit();return}return _rw(f)}}
 </script></body></html>
