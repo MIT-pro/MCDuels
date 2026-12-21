@@ -2918,7 +2918,7 @@ function gunDraw(){const g=GUNS[hk()];if(!g)return;const d=tk+g.dr;GN.de=d;GN.dn
 {const _ss=setSel;setSel=function(i){const w=hk();_ss(i);if(hk()!==w){gunDraw();if(NADES[hk()])NDS.dr=tk+9}}}
 {const _tt2=ttLines;ttLines=function(k){const L=_tt2(k),g=GUNS[zb(k)];if(g)L.push(['Weight '+g.wt+' kg','g']);return L}}
 // ===== Grenades like CS: left click throws far, right click lobs. HE explodes, the flash blinds whoever is looking at it, smoke blocks sight =====
-const NADES={nade_he:{n:'Grenade',fuse:32,c:0x3a5a2a,ic:'#4a7a3a'},nade_flash:{n:'Flashbang',fuse:30,c:0xd8d8e0,ic:'#c8c8d0'},nade_smoke:{n:'Smoke Grenade',fuse:70,c:0x8a929c,ic:'#7d8a96'},nade_molotov:{n:'Molotov',fuse:70,c:0xd9792b,ic:'#d9792b'}};
+const NADES={nade_he:{n:'Grenade',fuse:32,c:0x3a5a2a,ic:'#4a7a3a'},nade_flash:{n:'Flashbang',fuse:30,c:0xd8d8e0,ic:'#c8c8d0'},nade_smoke:{n:'Smoke Grenade',fuse:70,c:0x8a929c,ic:'#7d8a96'},nade_molotov:{n:'Molotov',fuse:35,c:0xd9792b,ic:'#d9792b'}};
 Object.keys(NADES).forEach((k,i)=>{ID[k]=80+i;NAMES[k]=NADES[k].n;POOL.push(k);const c=NADES[k].ic;IC[80+i]=p=>{p(5,5,6,9,c);p(6,4,4,1,c);p(6,3,4,2,'#777');p(9,2,3,1,'#bbb');p(11,3,2,2,'#ddd');p(6,6,1,6,'rgba(255,255,255,.35)');if(i==1)p(5,8,6,2,'#ffd24a');if(i==2)p(5,9,6,2,'#e8e8e8');if(i==0){p(5,8,6,1,'#2f4a22');p(5,11,6,1,'#2f4a22')}}});
 var GRN=[],SMK=[],GFL={t:0,end:0};const GRG=new T.SphereGeometry(.11,8,6),SMG=new T.IcosahedronGeometry(1,1);
 SFX.flashbang=(o,t)=>{nz(o,t,.3,.8,6500,2500,2,'highpass');tn(o,t,1.4,.2,3800,3800,'sine')};SFX.smokepop=(o,t)=>nz(o,t,.7,.4,1800,400,.8);
@@ -2927,7 +2927,7 @@ function nadeSpawn(k,p,v,own,gh){const m=new T.Mesh(GRG,new T.MeshBasicMaterial(
 //  1 the grenade drops and the other hand comes down on top of it   2 the hand pulls the pin out and leaves
 //  3 the grenade is raised and turns inwards (hold the button to keep it)   4 release: wind back, throw, the grenade leaves the hand
 // left click throws far, right click lobs
-var NDS={st:0,t:0,k:null,b:'a',pw:1,rel:0,dr:0},NDS1=4,NDPIN=8,NDRZ=14,NDTH=5,NDH=null;
+var NDS={st:0,t:0,k:null,b:'a',pw:1,rel:0,dr:0},NDS1=2,NDPIN=4,NDRZ=7,NDTH=3,NDH=null;
 const NADK={};Object.keys(NADES).forEach(k=>NADK[ID[k]]=k);
 SFX.pinpull=(o,t)=>{tn(o,t,.04,.45,2600,1800,'square');nz(o,t+.03,.05,.35,6000,3500,1.5,'highpass')};
 function nadeBegin(k,b){if(fight&&rd.st!='fight')return 1;if(NDS.st||tk<NDS.dr||invOpen)return 1;NDS.st=1;NDS.t=0;NDS.k=k;NDS.b=b;NDS.pw=b=='a'?1:.45;NDS.rel=0;return 1}
@@ -2972,7 +2972,7 @@ function gnBlocked(n){return B.has(Math.floor(n[0])+','+Math.floor(n[1])+','+Mat
 function nadeTick(){for(let i=GRN.length-1;i>=0;i--){const g=GRN[i];g.l++;g.v[1]-=.04;g.v[0]*=.992;g.v[2]*=.992;g.og=0;if(!g.lp)g.lp=g.p.slice();
   const sp=Math.hypot(g.v[0],g.v[1],g.v[2]),ns=Math.max(1,Math.ceil(sp/.12));
   for(let st=0;st<ns;st++)for(const a of[0,2,1]){const n=g.p.slice();n[a]+=g.v[a]/ns;const q=n.slice();q[a]+=Math.sign(g.v[a])*.11;
-   if(gnBlocked(q)){if(g.k=='nade_molotov'&&Math.abs(g.v[a])>.05&&(g.bn=(g.bn||0)+1)>=4)g.hb=1;if(a==1){if(g.v[1]<0){g.v[0]*=.78;g.v[2]*=.78;g.og=1}g.v[1]*=-.38;if(Math.abs(g.v[1])<.06)g.v[1]=0}else g.v[a]*=-.5;if(Math.abs(g.v[a])>.12&&g.l%2==0)snd('hit',g.p,{v:.3})}else g.p[a]=n[a]}
+   if(gnBlocked(q)){if(g.k=='nade_molotov'&&Math.abs(g.v[a])>.05&&(g.bn=(g.bn||0)+1)>=2)g.hb=1;if(a==1){if(g.v[1]<0){g.v[0]*=.78;g.v[2]*=.78;g.og=1}g.v[1]*=-.38;if(Math.abs(g.v[1])<.06)g.v[1]=0}else g.v[a]*=-.5;if(Math.abs(g.v[a])>.12&&g.l%2==0)snd('hit',g.p,{v:.3})}else g.p[a]=n[a]}
   if(gnBlocked(g.p)||g.p[1]<-9){g.p=g.lp.slice();g.v[0]*=.3;g.v[1]=0;g.v[2]*=.3}else g.lp=g.p.slice();
   g.m.position.set(...g.p);
   if(g.k=='nade_smoke'){if(g.og&&Math.hypot(g.v[0],g.v[2])<.04&&Math.abs(g.v[1])<.08)g.rs=(g.rs||0)+1;else g.rs=0}
@@ -2981,7 +2981,7 @@ function nadeTick(){for(let i=GRN.length-1;i>=0;i--){const g=GRN[i];g.l++;g.v[1]
 function nadeBoom(g){const c=g.p.slice();
  if(g.k=='nade_he'){snd('explode',c);gunBoomFx(c,1);gunScorch(c,5.5,72,1.9);if(!g.gh){const im=e=>{const d=Math.hypot(e.p[0]-c[0],e.p[1]+.9-c[1],e.p[2]-c[2]),v=gunHeDmg(d);return v>0?v*expo(e,c):0};let a=im(N);
    if(a>0&&g.own!='b'&&!(window.GB&&GB.co)){N.inv=0;N.ld=0;const k=Math.min(1,a/14);hit(Math.round(a*GHEN),.6*k,.4*k,[N.p[0]-c[0],0,N.p[2]-c[2]],'Grenade',false)}
-   a=im(P);if(a>0){hurtP(Math.round(a*GHEP),'Grenade',null,0);const k=Math.min(1,a/14),u=[P.p[0]-c[0],P.p[1]+.9-c[1],P.p[2]-c[2]],l=Math.hypot(...u)||1;P.v[0]+=u[0]/l*k*.6;P.v[1]+=u[1]/l*k*.6;P.v[2]+=u[2]/l*k*.6;P.og=0}}}
+   a=im(P);if(a>0){hurtP(Math.round(a*GHEP),'Grenade',null,0);const k=Math.min(1,a/14),u=[P.p[0]-c[0],P.p[1]+.9-c[1],P.p[2]-c[2]],l=Math.hypot(...u)||1;}}}
  else if(g.k=='nade_flash'){snd('flashbang',c);gunP(c,[1,1,1],60,.45,.3);gunBoomFx(c,0);gunScorch(c,3.4,30,1.2);gunFlash(c)}
  else if(g.k=='nade_molotov')gunMolo(c,g);
  else{snd('smokepop',c);gunScorch(c,3.2,26,1.2);const gp=new T.Group(),mt=new T.MeshBasicMaterial({color:0xbfc4cb,transparent:true,opacity:.95,side:T.DoubleSide});for(let i=0;i<34;i++){const m=new T.Mesh(SMG,mt),r=1.1+Math.random()*1.1,a=Math.random()*6.283,u=Math.random()*2-1,q=Math.sqrt(1-u*u),d=Math.random()*2.4;m.scale.setScalar(r);m.position.set(Math.cos(a)*q*d,Math.abs(u)*d*.55+.4,Math.sin(a)*q*d);gp.add(m)}gp.position.set(c[0],c[1]+.2,c[2]);gp.scale.setScalar(.01);S.add(gp);SMK.push({p:[c[0],c[1]+1.6,c[2]],g:gp,mt,t0:tk,life:360,r:0})}}
@@ -3095,7 +3095,7 @@ function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
  else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:'You',a:PHP>0,me:1});if(o)put(tt.op,{n:'Opponent',a:1})}
  else{put(GT,{n:'You',a:PHP>0,me:1,k:GB.k});const bt=3-GT;
   if(gm=='gun'&&GB.zm){const al=GB.bots.filter(b=>!b.dead).length;put(bt,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
-  else if(gm=='gun'){put(bt,{n:'Bot 1',a:!GB.pDead&&BHP>0});for(const b of GB.bots)put(bt,{n:'Bot '+b.id,a:!b.dead})}
+  else if(gm=='gun'){put(bt,{n:'Bot 1',a:!GB.pDead&&BHP>0});let ne=1,na=0;for(const b of GB.bots){if(b.ally)put(GT,{n:'Bot '+(++na),a:!b.dead});else put(bt,{n:'Bot '+(++ne),a:!b.dead})}}
   else put(bt,{n:'Bot ('+['Easy','Normal','Normal','Normal','Hard','Expert'][gd]+')',a:BHP>0})}
  return R}
 function gbHud(){if(REP.on||!fight)return;const w=innerWidth,h=innerHeight;
@@ -3188,7 +3188,7 @@ function gbHold(zid,tow){const Z=GBS.Z[zid],af=gbField(Z.anchor);let best=null,b
  return best||gbNodeXZ(Z.anchor)}
 // ---- the plan for the round
 function gbPlan(){const Z=GBS.Z;if(!Z)return;GBS.groups=[];GBS.contact=0;GBS.seen={};GBS.know={p:null,t:-999,src:'',by:-1};
- const us=[BG];for(const b of GB.bots)if(!b.dead&&!b.ally)us.push(b.BG);
+ const us=GB.pa?[]:[BG];for(const b of GB.bots)if(!b.dead&&!!b.ally===!!GB.pa)us.push(b.BG);
  const atk=GT==1,own=atk?GSP.c:GSP.t,foe=atk?GSP.t:GSP.c,zS=gbZoneAt([own.x,own.y,own.z]),zE=gbZoneAt([foe.x,foe.y,foe.z]);GBS.foeZ=zE;
  const R=gbRoutes(zS,zE,3),L=R.length,at=(r,f)=>r[Math.min(r.length-1,Math.max(0,Math.round(f*(r.length-1))))],n=us.length,nxt=(r,z)=>{const i=r.indexOf(z),c=Z[r[Math.min(r.length-1,i+1)]].c;return c};
  const Wt=atk?(n==1?{rush:.2,default:.3,lurk:.5}:{rush:.12,split:.5,default:.14,lurk:.24}):(n==1?{anchor:.5,aggro:.5}:{anchor:.45,stack:.2,aggro:.35});
@@ -3291,7 +3291,7 @@ function gzPlanTick(T,zs){const g=T.guest?1:0,f=T.f;if(!f||!zs.length)return;
    zs.forEach((b,i)=>pl.sl.forEach((S,j)=>pr.push([Math.hypot(b.N.p[0]-S.x,b.N.p[2]-S.z),i,j])));pr.sort((a,b)=>a[0]-b[0]);
    for(const[,i,j]of pr){if(done.has(i)||cnt[j]>=cap)continue;done.add(i);cnt[j]++;zs[i].si=j}}}   // the same number of zombies for every spot
  if(!pl.go){if(!pl.sl.length)pl.go=tk;else{let fl=0,ar=0,close=0;for(const b of zs){if(b.pd>=0&&b.pd<=8)close=1;if(b.si===undefined)continue;fl++;if(b.arr)ar++}
-  if(!fl||ar>=Math.ceil(fl*.95)||tk-pl.t0>1200||close||GZ.al>=pl.t)pl.go=tk,mcgSay('callouts_letsrush',1)}}
+  if(!fl||ar>=Math.ceil(fl*.95)||tk-pl.t0>1200||close||GZ.al>=pl.t)pl.go=tk}}
  if(pl.go){let sm=0,nn=0;for(const b of zs)if(b.pd>12){sm+=b.pd;nn++}pl.avg=nn?sm/nn:0}}   // everybody waits for the last group (60 s at most); they rush together when all are in place, you get close or one gets hurt
 function gzPlans(){const zs=GB.bots.filter(b=>b.z&&!b.dead);GZ.zs=zs;for(const T of GZ.tg)gzPlanTick(T,zs)}
 function gzClear(e,p){const eb=[e.p[0],e.p[1]+1.4,e.p[2]],dx=p[0]-eb[0],dy=p[1]+1-eb[1],dz=p[2]-eb[2],l=Math.hypot(dx,dy,dz)||1;return losRay(eb,[dx/l,dy/l,dz/l],l)>=0}
@@ -3722,11 +3722,13 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     };
     const _hit = hit;
     hit = function (d, a, b, L, tag, x) {
-      if (gm == 'gun') {
-        GB.botLastDmg = d;
-        GB.botLastDir = L && L.length >= 3 && (L[0] || L[2]) ? [L[0], L[2]] : null;
-      }
-      return _hit.apply(this, arguments);
+      if (gm != 'gun') return _hit.apply(this, arguments);
+      GB.botLastDmg = d;
+      GB.botLastDir = L && L.length >= 3 && (L[0] || L[2]) ? [L[0], L[2]] : null;
+      const v = N.v.slice();
+      const r = _hit(d, 0, 0, L, tag, x); // no knockback
+      N.v[0] = v[0]; N.v[1] = v[1]; N.v[2] = v[2];
+      return r;
     };
   }
 
@@ -3745,6 +3747,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
         const src = hitSource ? [hitSource[0], hitSource[2]] : [P.p[0], P.p[2]];
         makeCorpse(e.p.slice(), e.rot || 0, colors, b.z ? 1 : b.team, src, b.lastDmg || 6);
       } catch (_) {}
+      // you are dead and the last bot of your side just fell: round lost
+      if (b.ally && GB.pc && rd.st == 'fight' && !GB.bots.some((x) => x.ally && !x.dead)) endRound('bot');
     };
   }
 
@@ -3754,6 +3758,14 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     endRound = function (w) {
       const was = rd.st;
       const duel = gm == 'gun' && fight && !online && !GB.zm;
+      // you died but your bots are still alive and so is the other team: the round does not end
+      if (duel && was == 'fight' && w != 'you' && PHP <= 0 && GB.bots.some((b) => b.ally && !b.dead)) {
+        if (!GB.pc) {
+          const from = GB.pl && GB.pl.from;
+          GB.pc = makeCorpse(P.p.slice(), yaw + Math.PI, [0xc68b64, 0x2f6fd0, 0xc68b64, 0x3b4aa0], myTeam(), from ? [from[0], from[2]] : [N.p[0], N.p[2]], (GB.pl && GB.pl.d) || 6);
+        }
+        return;
+      }
       if (duel && was == 'fight') {
         try {
           if (w == 'you' && BHP <= 0 && !GB.nDead) {
@@ -3825,6 +3837,12 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   window.SMN = new Set([ID.nade_he, ID.nade_flash, ID.nade_smoke, ID.nade_molotov, ID.cs_knife]);
 
   const KNIFE = { t0: -1e9, type: 0, alt: 0, cd: 0 };
+  {
+    const _gunFire = gunFire;
+    gunFire = function () { return GB.pc ? 1 : _gunFire.apply(this, arguments); };
+    const _nadeBegin = nadeBegin;
+    nadeBegin = function () { return GB.pc ? 1 : _nadeBegin.apply(this, arguments); };
+  }
 
   // hand offsets while swinging: [x, y, z, rx, ry, rz]; x/y in pixels, angles in degrees
   function knifePose() {
@@ -3922,7 +3940,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     } else gbHurt(best, dmg, fromBehind ? 'Knife backstab' : 'Knife');
   }
   addEventListener('mousedown', (e) => {
-    if (gm != 'gun' || !fight || !locked || invOpen || rd.st != 'fight' || hk() != 'cs_knife' || tk < KNIFE.cd) return;
+    if (gm != 'gun' || !fight || !locked || invOpen || rd.st != 'fight' || GB.pc || hk() != 'cs_knife' || tk < KNIFE.cd) return;
     const stab = e.button == 2;
     if (e.button != 0 && !stab) return;
     KNIFE.cd = tk + (stab ? 16 : 14);
@@ -4012,15 +4030,19 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     // bots and the other player: positional sound, quieter behind walls
     const ears = [P.p[0], P.p[1] + 1.6, P.p[2]];
     const walkers = [];
-    for (const b of GB.bots) if (!b.dead && b.N) walkers.push(b.N);
-    if (!GB.pDead && !GB.zm && BHP > 0) walkers.push(N);
-    for (const e of walkers) {
+    for (const b of GB.bots) if (!b.dead && b.N) walkers.push({ e: b.N, ally: !!b.ally });
+    if (!GB.pDead && !GB.zm && BHP > 0) walkers.push({ e: N, ally: false });
+    for (const { e, ally } of walkers) {
       if (!e.pp || !e.og) continue;
       const speed = Math.hypot(e.p[0] - e.pp[0], e.p[2] - e.pp[2]);
       if (speed < 0.06) continue;
       e.stride = (e.stride || 0) + speed;
       if (e.stride < STRIDE) continue;
       e.stride = 0;
+      // the other team listens to this step
+      const here = [e.p[0], e.p[1], e.p[2]];
+      if (ally) noiseHeardByBots(here, hearingRange(speed));
+      else alliesHear(here, hearingRange(speed));
       const d = Math.hypot(e.p[0] - ears[0], e.p[1] - ears[1], e.p[2] - ears[2]);
       if (d > 28) continue;
       const wall = losRay([e.p[0], e.p[1] + 1.4, e.p[2]], [(ears[0] - e.p[0]) / d, (ears[1] - e.p[1] - 1.4) / d, (ears[2] - e.p[2]) / d], d) < 0;
@@ -4098,18 +4120,20 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       let m = _gunSpd();
       if (gm == 'gun') {
         const g = GUNS[hk()];
-        if (g) m *= Math.pow((GCS[g.k] || 215) / 250, 1.6);
+        if (g) m *= Math.pow((GCS[g.k] || 215) / 250, 0.6); // on top of the speed the game already gives each gun
         if (tk < hitSlowUntil) m *= 0.55;
       }
       return m;
     };
     const _hurtP = hurtP;
     hurtP = function (d, t, src, kb) {
-      if (gm == 'gun' && !GB.tgb) {
-        GB.pl = { d, from: Array.isArray(src) ? src : null }; // for the death animation
-        if (d > 0 && !GB.tg) hitSlowUntil = tk + Math.min(16, Math.round(6 + d * 1.5));
-      }
-      return _hurtP.apply(this, arguments);
+      if (gm != 'gun' || GB.tgb) return _hurtP.apply(this, arguments);
+      GB.pl = { d, from: Array.isArray(src) ? src : null }; // for the death animation
+      if (d > 0 && !GB.tg) hitSlowUntil = tk + Math.min(16, Math.round(6 + d * 1.5));
+      const v = P.v.slice(), og = P.og;
+      const r = _hurtP(d, t, src, 0); // no knockback
+      P.v[0] = v[0]; P.v[1] = v[1]; P.v[2] = v[2]; P.og = og;
+      return r;
     };
   }
 
@@ -4343,22 +4367,122 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   }
 
   // --------------------------------------------------------------------------
-  // Bots on your team: same AI as the enemy bots, aimed at the nearest enemy.
-  // Enemy bots also shoot at your team's bots when they are closer than you.
+  // Bots on your team. They use the very same route planner as the enemy bots
+  // (mirrored: their spawn is "own", the enemy spawn is "foe"), so they take
+  // lanes, hold spots, split up and rush. They only know where the enemy is when
+  // they see or hear one. They call their plan out loud (your team only).
   // --------------------------------------------------------------------------
   GB.deferred = []; // damage to bot 1 is applied after the bot swap is undone
+  GB.b1 = {}; // target memory of bot 1
+  const newKnow = () => ({ p: null, t: -999, src: '', by: -1 });
+  const allyGBS = { Z: null, nav: null, lab: null, fc: null, q: null, planned: 0, know: newKnow(), contact: 0, seen: {}, name: '', groups: [], foeZ: 0, mm: null, said: 0, fallback: 0, t0: 0 };
+
+  function resetAllyPlan() {
+    Object.assign(allyGBS, { planned: 0, know: newKnow(), contact: 0, seen: {}, name: '', groups: [], foeZ: 0, said: 0, fallback: 0, t0: tk });
+  }
+  const aliveAllies = () => GB.bots.filter((b) => b.ally && !b.dead);
+
+  // run fn as the team of the player (own/foe spawns and the team knowledge are swapped in)
+  function inAllyContext(fn) {
+    const keepGBS = GBS, keepGT = GT;
+    allyGBS.Z = GBS.Z; allyGBS.nav = GBS.nav; allyGBS.lab = GBS.lab; allyGBS.fc = GBS.fc; allyGBS.q = GBS.q; allyGBS.mm = GBS.mm; // zones are shared
+    GBS = allyGBS; GT = 3 - keepGT; GB.pa = 1;
+    try { return fn(); } finally { GBS = keepGBS; GT = keepGT; GB.pa = 0; }
+  }
+
+  const ownerName = (i) => 'Bot ' + (i + 1);
+  function say(text, sound) {
+    const first = aliveAllies()[0];
+    if (!first) return;
+    const idx = GB.bots.filter((b) => b.ally).indexOf(first);
+    lg(ownerName(idx) + ': ' + text); // text in the log
+    mcgSay(sound, 1); // voice, your team only
+  }
+  const PLAN_CALLS = {
+    rush: ['Rush A! Everybody go!', 'callouts_letsrush'],
+    split: ['Split up: A and B, you take the other side!', 'callouts_youtaketheotherside'],
+    lurk: ['I go around to B, cover me!', 'callouts_goingtob'],
+    default: ['Stack up, we take the middle lane.', 'callouts_stackup'],
+    anchor: ['Take it slow, hold the line.', 'callouts_letstakeitslow'],
+    stack: ['Stack up and hold.', 'callouts_stackup'],
+    aggro: ['Follow me, push!', 'callouts_followme'],
+  };
+
+  // the other team is "heard" by your bots (same rule as gbHear for the enemy bots)
+  function alliesHear(pos, range) {
+    if (!allyGBS.planned || online || GB.zm) return;
+    for (const b of aliveAllies()) {
+      const d = Math.hypot(b.N.p[0] - pos[0], b.N.p[1] - pos[1], b.N.p[2] - pos[2]);
+      if (d > range) continue;
+      const K = allyGBS.know;
+      if (tk - K.t < 25 && K.src == 'seen') return;
+      K.p = [pos[0] + (rnd() - 0.5) * 4, pos[1], pos[2] + (rnd() - 0.5) * 4];
+      K.t = tk; K.src = 'step'; K.by = -1;
+      return;
+    }
+  }
+
+  function allyPlanTick() {
+    if (!GBS.Z || !aliveAllies().length) return;
+    inAllyContext(() => {
+      if (!allyGBS.planned) allyGBS.t0 = allyGBS.t0 || tk;
+      _gbPre();
+    });
+    if (allyGBS.planned && !allyGBS.said) {
+      allyGBS.said = 1;
+      const strat = allyGBS.name.split(' ')[0];
+      const c = PLAN_CALLS[strat];
+      if (c) say(c[0], c[1]);
+    }
+    // fall back when your side is clearly outnumbered
+    if (allyGBS.planned && !allyGBS.fallback && tk > allyGBS.t0 + 200 && tk % 20 == 0) {
+      const mine = aliveAllies().length + (GB.pc ? 0 : 1);
+      const foes = GB.bots.filter((b) => !b.ally && !b.dead && !b.z).length + (!GB.pDead && BHP > 0 ? 1 : 0);
+      if (foes >= mine * 1.8 && foes >= 3) {
+        allyGBS.fallback = 1;
+        const own = GT == 2 ? GSP.c : GSP.t; // your side's spawn
+        const home = inAllyContext(() => gbZoneAt([own.x, own.y, own.z]));
+        for (const b of aliveAllies()) {
+          const ta = b.BG.ta;
+          if (!ta) continue;
+          ta.role = 'anchor'; ta.legs = [{ t: 'go', z: home }, { t: 'hold', z: home, wait: 700, tow: GBS.Z[GBS.foeZ].c }];
+          ta.li = 0; ta.hold = null; ta.arr = 0; ta.ready = 0; ta.go = 0;
+        }
+        say('Fall back! Regroup at spawn!', 'callouts_negative');
+      }
+    }
+  }
+  // (the enemy's planner runs first, then the one for your side)
+  const _gbPre = gbPre;
+  gbPre = function () { _gbPre(); allyPlanTick(); };
+  {
+    // the planner of the enemy team is told to leave your bots alone, and the other way round
+    const _gbHear = gbHear;
+    gbHear = function (p, R, src) { if (GB.pa) return; return _gbHear(p, R, src); };
+  }
+
+  // who shoots at whom: bots pick the closest enemy they can see (else the closest one at all).
+  // Bots of your team aim the normal AI at the enemy bots; enemy bots also shoot at your bots.
   {
     const _gunBotTick = gunBotTick;
     gunBotTick = function () {
-      const b = GB.cur;
-      const noAllies = !GB.bots.some((x) => x.ally && !x.dead);
-      if (!b || b.z || GB.zm || GB.bm || online || GB.tg || (!b.ally && noAllies)) return _gunBotTick();
-      const isAlly = !!b.ally;
-      let best = null, bestD = 1e9;
+      const b = GB.cur; // null while bot 1 is thinking
+      if (GB.tg || online || GB.zm || GB.bm || (b && b.z)) return _gunBotTick();
+      const isAlly = !!(b && b.ally);
+      if (!isAlly && !aliveAllies().length) return _gunBotTick(); // plain duel
+      const mem = b || GB.b1;
+      const eye = [N.p[0], N.p[1] + 1.62, N.p[2]];
+      const canSee = (p) => {
+        const v = [p[0] - eye[0], p[1] + 1 - eye[1], p[2] - eye[2]];
+        const d = Math.hypot(v[0], v[1], v[2]) || 1;
+        return d < 80 && losRay(eye, [v[0] / d, v[1] / d, v[2] / d], d) >= 0 && !gunSmoke(eye, [p[0], p[1] + 1, p[2]]);
+      };
+      let best = null, bestScore = 1e9;
       const consider = (ent, p, rot, v, kind) => {
-        let d = Math.hypot(p[0] - N.p[0], p[2] - N.p[2]);
-        if (b.targetEnt === ent) d *= 0.75; // keep the current target
-        if (d < bestD) { bestD = d; best = { ent, p, rot, v, kind }; }
+        const seen = canSee(p);
+        let score = Math.hypot(p[0] - N.p[0], p[2] - N.p[2]) + (seen ? 0 : 1000);
+        if (mem.targetEnt === ent && seen) score -= 6; // stay on the target you can see
+        if (score < bestScore) { bestScore = score; best = { ent, p, rot, v, kind }; }
       };
       for (const x of GB.bots) {
         if (x === b || x.dead || x.z || !!x.ally === isAlly) continue;
@@ -4367,9 +4491,11 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       if (isAlly) {
         const real = b.sv && b.sv.N; // the real bot 1 (the globals currently hold this bot)
         if (!GB.pDead && BHP > 0 && real) consider('N', real.p, real.rot, real.v, 'n');
-      } else if (!GB.down && PHP > 0) consider('P', P.p, yaw + Math.PI, P.v, 'p');
-      b.targetEnt = best && best.ent;
-      if (!best || best.kind == 'p') return _gunBotTick();
+      } else if (!GB.pc && !GB.down && PHP > 0) consider('P', P.p, yaw + Math.PI, P.v, 'p');
+      mem.targetEnt = best && best.ent;
+      if (!best) return _gunBotTick();
+      const run = () => (isAlly ? inAllyContext(_gunBotTick) : _gunBotTick());
+      if (best.kind == 'p') return run();
       // aim the normal AI at the chosen body by standing it in for the player
       const keep = { p: P.p, pp: P.pp, yaw, inv: P.inv, ld: P.ld, hh: P.hh };
       const v = best.v || [0, 0, 0];
@@ -4378,7 +4504,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       P.pp = [best.p[0] - v[0], best.p[1] - v[1], best.p[2] - v[2]];
       yaw = (best.rot || 0) - Math.PI;
       GB.tg = 1; GB.tgb = best;
-      try { _gunBotTick(); } finally {
+      try { run(); } finally {
         P.p = keep.p; P.pp = keep.pp; yaw = keep.yaw; P.inv = keep.inv; P.ld = keep.ld; P.hh = keep.hh;
         GB.tg = 0; GB.tgb = null;
       }
@@ -4433,7 +4559,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     resetRound = function (full) {
       const r = _resetRound(full);
       clearCorpses();
-      GB.pc = null; GB.nDead = 0; GB.pl = null;
+      GB.pc = null; GB.nDead = 0; GB.pl = null; GB.b1 = {};
+      resetAllyPlan();
       v3p = -1;
       $('hand').style.display = $('hand2').style.display = '';
       // everybody gets the knife (it is not stackable, so only add it once)
