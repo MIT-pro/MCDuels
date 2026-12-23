@@ -3627,29 +3627,6 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   }
 
   // chest in front and behind the torso, helmet in front and behind the head
-  function makeGear(team, armored) {
-    const g = new T.Group();
-    g.userData.parts = [];
-    const add = (geo, kind, x, y) => {
-      const m = new T.Mesh(geo, gearMaterial(kind, team, armored));
-      m.position.set(x, y, 0);
-      g.add(m);
-      g.userData.parts.push([m, kind]);
-    };
-    add(chestGeo, 'chest', 0, 1.0);
-    add(legGeoL, 'chest', -0.13, 0.36);
-    add(legGeoR, 'chest', 0.13, 0.36);
-    add(helmetGeo, 'helmet', 0, 1.55);
-    g.userData.team = team;
-    g.userData.armored = armored;
-    return g;
-  }
-  function setGear(g, team, armored) {
-    if (g.userData.team === team && g.userData.armored === armored) return;
-    g.userData.team = team;
-    g.userData.armored = armored;
-    for (const [m, kind] of g.userData.parts) m.material = gearMaterial(kind, team, armored);
-  }
   // gear for the jointed dead bodies
   function attachCorpseGear(upper, neck, team, armored) {
     const put = (parent, geo, kind, y) => {
@@ -3667,35 +3644,75 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     const o = online && mpOpp && mpOpp.presence;
     return o && o.tm ? o.tm : 3 - GT;
   };
-  const gearPMD = makeGear(1, true); // your own body in 3rd person
-  const gearNG = makeGear(2, false); // the other player / bot 1
-  PMD.add(gearPMD);
-  NG.add(gearNG);
+  // You and the opponent: the pieces hang on the body's own joints (head, legs), so they move in the same frame
+  const gearOn = (root, rig) => {
+    const add = (parent, geo, k, x, y) => {
+      const m = new T.Mesh(geo, gearMaterial(k, 1, false));
+      m.position.set(x, y, 0);
+      m.visible = false;
+      parent.add(m);
+      return [m, k];
+    };
+    return [
+      add(rig.h[0], helmetGeo, 'h', 0, 1.55 - 1.42),
+      add(root, chestGeo, 'c', 0, 1.0),
+      add(rig.l[0][0], legGeoL, 'b', 0, 0.36 - 0.7),
+      add(rig.l[1][0], legGeoR, 'b', 0, 0.36 - 0.7),
+    ];
+  };
+  const mine = gearOn(PMD, ZR.pm), theirs = gearOn(NG, ZR.ng);
+  const wear = (list, team, armored, has) => {
+    for (const [m, k] of list) {
+      m.visible = gm == 'gun' && !!has[k];
+      if (m.visible) m.material = gearMaterial(k, team, armored);
+    }
+  };
+  {
+    const _armorVis = armorVis;
+    armorVis = function () {
+      _armorVis.apply(this, arguments);
+      if (gm != 'gun') { wear(mine, 1, false, {}); wear(theirs, 1, false, {}); return; }
+      wear(mine, myTeam(), true, { h: AP.h, c: chest == 'plate', b: AP.b || AP.l });
+      const a = online ? (N.ar === undefined ? 15 : N.ar) : 15;
+      wear(theirs, opponentTeam(), !!(online && mpOpp), { h: a & 1, c: a & 2, b: a & 12 });
+    };
+  }
 
-  // every bot and zombie gets its own gear, following the bot every frame
-  const botGear = new Map();
-  (function drawBotGear() {
-    try {
-      refreshGearTextures();
-      const a = Math.min(1, acc / 50);
-      const seen = new Set();
-      for (const b of window.GB ? GB.bots : []) {
-        if (b.dead || !b.N) continue;
-        seen.add(b);
-        let g = botGear.get(b);
-        if (!g) { g = makeGear(b.z ? 2 : b.team, false); S.add(g); botGear.set(b, g); }
-        setGear(g, b.z ? 2 : b.team, false);
-        const e = b.N, pp = e.pp || e.p;
-        g.position.set(pp[0] + (e.p[0] - pp[0]) * a, pp[1] + (e.p[1] - pp[1]) * a, pp[2] + (e.p[2] - pp[2]) * a);
-        g.rotation.y = e.rot;
-        g.visible = !(gm == 'gun' && spec.mode == 'first' && isSpectating() && spec.target && spec.target.b === b); // not inside the head you look through
+  // Extra bots and zombies: drawn in the same pass and from the same numbers as their bodies
+  const PARTS = [[helmetGeo, 0, 1.55], [chestGeo, 0, 1.0], [legGeoL, -0.13, 0.36], [legGeoR, 0.13, 0.36]];
+  const swarm = {};
+  const swarmFor = (team) => swarm[team] || (swarm[team] = PARTS.map(([geo]) => {
+    const im = new T.InstancedMesh(geo, gearMaterial('', team, false), 100);
+    im.frustumCulled = false;
+    im.count = 0;
+    S.add(im);
+    return im;
+  }));
+  const M4 = new T.Matrix4();
+  {
+    const _gbDraw = gbDraw;
+    gbDraw = function () {
+      _gbDraw.apply(this, arguments);
+      const n = { 1: 0, 2: 0 };
+      if (gm == 'gun' && GB.on && !REP.on) {
+        const al = Math.min(1, acc / 50);
+        for (const b of GB.bots) {
+          if (b.dead || !b.N) continue;
+          if (spec.mode == 'first' && isSpectating() && spec.target && spec.target.b === b) continue; // not inside the head you look through
+          const team = b.z || b.team === 2 ? 2 : 1, e = b.N, pp = e.pp || e.p;
+          const x = pp[0] + (e.p[0] - pp[0]) * al, y = pp[1] + (e.p[1] - pp[1]) * al, z = pp[2] + (e.p[2] - pp[2]) * al;
+          const c = Math.cos(e.rot), s = Math.sin(e.rot), list = swarmFor(team);
+          PARTS.forEach(([, qx, qy], i) => {
+            M4.makeRotationY(e.rot);
+            M4.setPosition(x + qx * c, y + qy, z - qx * s);
+            list[i].setMatrixAt(n[team], M4);
+          });
+          n[team]++;
+        }
       }
-      for (const [b, g] of botGear) if (!seen.has(b)) { S.remove(g); botGear.delete(b); }
-      // netherite armour does not exist in the gun mode
-      if (gm == 'gun') { AR.visible = AR2.visible = PAR.visible = PAR2.visible = false; }
-    } catch (_) {}
-    requestAnimationFrame(drawBotGear);
-  })();
+      for (const t in swarm) for (const im of swarm[t]) { im.count = n[t]; im.instanceMatrix.needsUpdate = true; }
+    };
+  }
 
   // --------------------------------------------------------------------------
   // Small texts: mode (top right) and the armour icons (bottom left)
@@ -3783,7 +3800,6 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     specBox.textContent = (t && spec.mode != 'free' ? 'Spectating ' + t.name + ' · ' : 'Free camera · ') + (spec.mode == 'free' ? 'free' : spec.mode == 'third' ? '3rd person (look around)' : '1st person') + '   [click: next · right click: previous · jump: change view]';
   }, 200);
 
-  PMD.add(gearPMD);
 
   // --------------------------------------------------------------------------
   // Dead bodies: fall over, bend at random and fly away from the hit.
@@ -5121,8 +5137,6 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       if (gm != 'gun') { if (corpses.length) clearCorpses(); return; }
       try { receiveAdmin(); } catch (_) {}
       if (window.mcdMinigunCheck) window.mcdMinigunCheck();
-      setGear(gearPMD, myTeam(), true);
-      setGear(gearNG, opponentTeam(), !!(online && mpOpp));
       corpsePhysics();
       footstepsTick();
       if (!online || mpRole == 1) { separateBots(); unstickBots(); fleeFire(); }
