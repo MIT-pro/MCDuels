@@ -1528,7 +1528,7 @@ let pfN=0,pfW=0,pfJ=0,last=performance.now(),acc=0,fpsAcc=0,fpsN=0,fpsSkip=1,aut
 function frame(t){requestAnimationFrame(frame);const pfS=performance.now();zGlintT(t);const rdt=t-last,dt=Math.min(100,rdt);last=t;if(REP.on)repStep(dt);
  if(locked&&document.visibilityState=='visible'){fpsAcc+=dt;fpsN++;if(fpsAcc>=3000){const fps=fpsN/(fpsAcc/1000);fpsAcc=0;fpsN=0;if(fpsSkip)fpsSkip=0;else if(fps<14&&!perf&&!autoPerf){autoPerf=1;apOn=1;perf=1;R.setPixelRatio(RSF());R.setSize(innerWidth,innerHeight,false);ui.width=0;imgRev++;lg('Low frame rate: Performance mode on')}}}else{fpsAcc=0;fpsN=0}
  if(invOpen&&t-lfx>250){lfx=t;fxR()}if(invOpen&&t-lpv>90){lpv=t;pmR()}if(locked||(online&&fight)||(invOpen&&invG)){acc+=Math.min(500,rdt)*spd;yaw+=((pr('lookl')?1:0)-(pr('lookr')?1:0))*dt*.0025;pit=Math.max(-1.55,Math.min(1.55,pit+((pr('looku')?1:0)-(pr('lookd')?1:0))*dt*.002));let n=0;const tb=performance.now();while(acc>=50&&n++<10&&performance.now()-tb<45){const q0=performance.now();tick();pTk=pTk*.9+(performance.now()-q0)*.1;acc-=50}acc=Math.min(acc,60);}
- const a=Math.min(1,acc/50),l=(x,y)=>x+(y-x)*a;cam.position.set(l(P.pp[0],P.p[0]),l(P.pp[1],P.p[1])+l(EYP,EYE),l(P.pp[2],P.p[2]));if(view3){const bx=cam.position.x,by=cam.position.y,bz=cam.position.z,c3=Math.cos(pit);PMD.position.set(bx,by-l(EYP,EYE),bz);PMD.rotation.y=yaw+Math.PI;cam.position.set(bx+Math.sin(yaw)*c3*3.6,Math.max(.4,by-Math.sin(pit)*3.6),bz+Math.cos(yaw)*c3*3.6)}
+ const a=Math.min(1,acc/50),l=(x,y)=>x+(y-x)*a;cam.position.set(l(P.pp[0],P.p[0]),l(P.pp[1],P.p[1])+l(EYP,EYE),l(P.pp[2],P.p[2]));if(view3){const bx=cam.position.x,by=cam.position.y,bz=cam.position.z,c3=Math.cos(pit);PMD.position.set(bx,by-l(EYP,EYE),bz);PMD.rotation.y=yaw+Math.PI;cam.position.set(bx+Math.sin(yaw)*c3*3.6,Math.max(.4,by-Math.sin(pit)*3.6),bz+Math.cos(yaw)*c3*3.6)}else{const c=Math.cos(pit)*.17;cam.position.x-=Math.sin(yaw)*c;cam.position.z-=Math.cos(yaw)*c;cam.position.y+=Math.sin(pit)*.17}
  PMD.visible=!!view3&&!(window.GB&&GB.pc);PMD.scale.y=(P.hh||1.8)/1.8;armorVis();NG.visible=(!online||!!mpOpp&&!(mpOpp.presence&&mpOpp.presence.gh))&&!(window.GB&&(GB.pDead||GB.nDead));if(view3!==v3p){v3p=view3;$('hand').style.display=$('hand2').style.display=view3?'none':''}
  {let q=bwHand&&bwK=='bow'?Math.min(1,bwT/20):0;q=q<1?q*q:1;const fv=fov*(1-q*.15)*(1-(window.GN?GN.zf:0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}}cam.rotation.set(pit,yaw,0);if(REP.on)repCam();lstn();wl(P.gl&&locked?Math.min(.3,Math.hypot(P.v[0],P.v[1],P.v[2])*.2):0);
  L0=[-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)];bhUpd();
@@ -2568,17 +2568,22 @@ const BGK=['g_desert_eagle','g_ak47','g_barrett_m82'],GBP=[[14,.07,.06,.7],[8,.1
 var BG={k:'g_ak47',rk:'g_ak47',blind:0,nd:{he:1,fl:1,sm:1},nc:0,esc:0,px:0,pz:0,a:{},cd:0,rl:0,sw:0,burst:0,bs:0,lf:-99,ls:0,sd:1,sdT:0};
 function gunBotReset(){BG.k=BG.rk='g_ak47';for(const k of BGK)BG.a[k]=GUNS[k].mag;BG.cd=tk+10;BG.rl=0;BG.sw=0;BG.burst=0;BG.bs=0;BG.lf=-99;BG.ls=tk;BG.esc=0;BG.blind=0;BG.nd={he:3,fl:3,sm:2};BG.wp=null;BG.nc=tk+80;BG.np=null;BT.k=BG.k}
 function gunBotSnd(n,pos){snd(CS[n]&&CS[n].length?n:(n[1]=='f'?'gunfire':'unequip'),pos)}
+function gunVis(e,p){const P0=[[0,1.25,0],[0,1.65,0],[.25,1.1,0],[-.25,1.1,0],[0,1.1,.25],[0,1.1,-.25],[0,.4,0]];for(let i=0;i<P0.length;i++){const q=[p[0]+P0[i][0],p[1]+P0[i][1],p[2]+P0[i][2]],v=[q[0]-e[0],q[1]-e[1],q[2]-e[2]],d=Math.hypot(...v)||1,D=v.map(c=>c/d);let ok=losRay(e,D,d)>=0;if(!ok){const b=blockRay(e,D,d);ok=!b||b.t>=d-.05}if(ok){q.i=i;return q}}return null}
 function gunBotTick(){
  if(rd.st!='fight'||BT.rt>0)return;
  if(BG.np&&tk>=BG.np.t){const q=BG.np;BG.np=null;gunBotNadeNow(q.k,q.tx,q.ty,q.tz)}
  for(const k of BGK)if(!GN.sl[k])gunSndLoad(k);
- const[react,aimK,noise,skill]=GBP[gd]||GBP[3],eb=[N.p[0],N.p[1]+(N.cr?1.27:1.62),N.p[2]];
+ const[react,aimK,noise,skill]=GBP[gd]||GBP[3],eb=[N.p[0]-Math.sin(BT.yaw)*.17,N.p[1]+(N.cr?1.27:1.62),N.p[2]-Math.cos(BT.yaw)*.17];
  const TA=(window.GTAC&&BG.ta)?gbT(eb):null;   // CS-style tactics: null = classic AI
  BT.hist.push([P.p[0],P.p[1],P.p[2],P.p[0]-P.pp[0],P.p[1]-P.pp[1],P.p[2]-P.pp[2]]);if(BT.hist.length>20)BT.hist.shift();
  const h=BT.hist[Math.max(0,BT.hist.length-1-react)],dist=Math.hypot(P.p[0]-N.p[0],P.p[2]-N.p[2]),
   AT=TA&&TA.aim?TA.aim:null,dx=AT?AT[0]-eb[0]:h[0]+h[3]*1.5-eb[0],dy=AT?AT[1]-eb[1]:h[1]+1+.35*skill+h[4]*.5-eb[1],dz=AT?AT[2]-eb[2]:h[2]+h[5]*1.5-eb[2],hd=Math.hypot(dx,dz)||.001,
   wy=Math.atan2(-dx,-dz),wp=Math.atan2(dy,hd),dw=Math.atan2(Math.sin(wy-BT.yaw),Math.cos(wy-BT.yaw));
- const blind=tk<BG.blind;if(blind)BT.yaw+=(Math.random()-.5)*.25;else{BT.yaw+=dw*Math.min(1,aimK*1.8)+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,wp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
+ const mine=!!(GB.cur&&GB.cur.ally);for(const r of GB.trails||[]){if(tk-r.t<4||tk-r.t>7||r.a===mine||r.s.has(BG))continue;const v=[N.p[0]-r.f[0],N.p[1]+1-r.f[1],N.p[2]-r.f[2]],q=v[0]*r.d[0]+v[1]*r.d[1]+v[2]*r.d[2];if(q>2&&Math.hypot(v[0]-r.d[0]*q,v[1]-r.d[1]*q,v[2]-r.d[2]*q)<4){r.s.add(BG);BT.yaw=Math.atan2(v[0],v[2]);BT.pit=Math.atan2(r.f[1]-eb[1],Math.hypot(v[0],v[2]))}}
+ const vis=gunVis(eb,P.p);let tp=vis&&!gunSmoke(eb,vis)?vis:null;if(tp)BG.seenT=tk;else if(vis&&tk-(BG.seenT??-99)<15){BG.sm={p:[P.p[0],P.p[1]+1,P.p[2]],u:tk+45};BG.seenT=-99}
+ const spray=!tp&&!!BG.sm&&tk<BG.sm.u;if(spray)tp=BG.sm.p.map(c=>c+(Math.random()-.5)*.9);
+ const ox=eb[0]-P.p[0],oz=eb[2]-P.p[2],sneak=!!tp&&!spray&&(-Math.sin(yaw)*ox-Math.cos(yaw)*oz)/(Math.hypot(ox,oz)||1)<.25;if(sneak&&tp.i==6)tp=null;
+ const blind=tk<BG.blind;if(tp&&!blind&&tk-BG.ls>4&&(sneak||spray||tp.i>0)){BT.yaw=Math.atan2(eb[0]-tp[0],eb[2]-tp[2]);BT.pit=Math.atan2(tp[1]-eb[1],Math.hypot(tp[0]-eb[0],tp[2]-eb[2]))}else if(blind)BT.yaw+=(Math.random()-.5)*.25;else{BT.yaw+=dw*Math.min(1,aimK*1.8)+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,wp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
  // weapon by range: Desert Eagle close, AK in the middle, Barrett far
  const dW=(TA&&TA.st!='engage')?(TA.kp?Math.hypot(TA.kp[0]-N.p[0],TA.kp[2]-N.p[2]):24):dist;let want=BG.k;if(dW<11)want='g_desert_eagle';else if(dW>38)want='g_barrett_m82';else if(BG.ta&&BG.ta.role=='sniper'&&dW>14)want='g_barrett_m82';else if(dW>16&&dW<32)want='g_ak47';else if(want=='g_barrett_m82'&&dW<32)want='g_ak47';else if(want=='g_desert_eagle'&&dW>16)want='g_ak47';
  if(BG.sw>0)BG.sw--;
@@ -2586,7 +2591,7 @@ function gunBotTick(){
  BT.k=BG.k;const k=BG.k,g=GUNS[k];
  if(BG.rl&&tk>=BG.rl){BG.rl=0;BG.a[BG.rk]=GUNS[BG.rk].mag}
  if(BG.a[k]<=0&&BG.rl<=0&&BG.sw<=0){BG.rk=k;BG.rl=tk+Math.round(g.rl*[1.5,1.2,1.2,1.2,1,.9][gd]);BG.cd=BG.rl;gunBotSnd('gr_'+k,N.p)}
- const vx=P.p[0]-eb[0],vy=P.p[1]+1-eb[1],vz=P.p[2]-eb[2],vd=Math.hypot(vx,vy,vz)||1,los=[[0,1,0],[0,1.65,0],[0,.3,0],[.3,1,0],[-.3,1,0],[0,1,.3],[0,1,-.3]].some(o=>{const x=vx+o[0],y=P.p[1]+o[1]-eb[1],z=vz+o[2],d=Math.hypot(x,y,z)||1;return losRay(eb,[x/d,y/d,z/d],d)>=0})&&!gunSmoke(eb,[P.p[0],P.p[1]+1,P.p[2]]),
+ const vx=(tp?tp[0]:P.p[0])-eb[0],vy=(tp?tp[1]:P.p[1]+1)-eb[1],vz=(tp?tp[2]:P.p[2])-eb[2],vd=Math.hypot(vx,vy,vz)||1,los=!!tp,
   D0=[-Math.sin(BT.yaw)*Math.cos(BT.pit),Math.sin(BT.pit),-Math.cos(BT.yaw)*Math.cos(BT.pit)],err=Math.acos(Math.max(-1,Math.min(1,(D0[0]*vx+D0[1]*vy+D0[2]*vz)/vd)));
  if(!los)BG.ls=tk;
  // movement: hold the weapon's range, strafe, stay inside the arena
@@ -2615,13 +2620,14 @@ function gunBotTick(){
   else if(BG.nd.sm&&los&&dist>20&&tk-BT.hurt<30&&Math.random()<.08*sk){BG.nd.sm--;BG.nc=tk+50;gunBotNade('nade_smoke',N.p[0]+(P.p[0]-N.p[0])*.18,N.p[1],N.p[2]+(P.p[2]-N.p[2])*.18)}}
  // shooting
  const tol=Math.atan(.75/Math.max(4,vd))*(k=='g_barrett_m82'?.55:1.1);
- if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&tk-BG.ls>react+4&&err<tol&&!blind){
+ if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&tk-BG.ls>Math.max(react,0)+7&&err<tol&&!blind){
   BG.bs=(tk-BG.lf<=g.rate+3)?Math.min(8,BG.bs+1):0;BG.lf=tk;BG.a[k]--;
   let cd=g.rate+(g.au?0:Math.round(Math.random()*(6-skill*5)));
   if(g.au){BG.burst++;if(BG.burst>=3+(Math.random()*4|0)){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
   BG.cd=tk+cd;
   const sp=(g.spr||0)+.003+BG.bs*.003*(1.3-skill*.6),D=D0.map(x=>x+(Math.random()-.5)*2*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
-  const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),ok=t>=0&&t<=120&&losRay(eb,D,t)>=0&&(!bl||bl.t>=t),d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
+  (GB.trails=GB.trails||[]).push({f:eb.slice(),d:D.slice(),a:mine,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();
+  const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),ok=t>=0&&t<=120&&(!bl||bl.t>=t),d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
   gunBotSnd('gf_'+k,N.p);gunP(at(.9),[1,.8,.3],4,.05,.03);for(let q=2.5;q<d;q+=4)gunP(at(q),[1,.95,.6],1,.003,.002);
   if(ok){const z=gunZone(P,yaw+Math.PI,[eb[0]+D[0]*t,eb[1]+D[1]*t,eb[2]+D[2]*t]);P.inv=0;P.ld=0;hurtP(gunDmg(g,z,'p'),z.n||g.n,N.p,0)}}
  if(!blind&&!tac&&BG.esc<=0&&GBS.w&&!GTR&&BG.fl!==undefined&&dist>9){const lat=(N.p[0]-P.p[0])*GBS.w[0]+(N.p[2]-P.p[2])*GBS.w[1],er=BG.fl-lat;   // formation: walk sideways to your own place in the line
@@ -3462,6 +3468,7 @@ function gbCfgCheck(){if(!online||gm!='gun'||!fight)return;const c=gbCfg();if(c!
 {const _mp2=mpPres;mpPres=function(){const o=_mp2();o.zm=GZM?1:0;o.zv=GZN;o.ss=GB.ss;if(online&&GB.co){o.dw=GB.down?1:0;if(mpRole==1){o.bri=GB.rid;o.bz=gbEnc();o.bq=++GB.bqN;o.zn=GB.zN;o.zh=GB.zhL;o.rw=GB.rw}else o.bh=GB.bhL}return o}}
 {const _mp3=mpPres;mpPres=function(){const o=_mp3();o.gh=window.GB&&GB.pc?1:0;return o}}
 {const _hp=hurtP;hurtP=function(d,tag,from,kb){if(GB.down)return;return _hp(d,tag,from,kb)}}
+{const _gf3=gunFire;gunFire=function(k,L,eye,hand){(GB.trails=GB.trails||[]).push({f:eye.slice(),d:L.slice(),a:true,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();return _gf3(k,L,eye,hand)}}
 {const _gf2=gunFire;gunFire=function(k,L,eye,hand){if(GB.down)return;return _gf2(k,L,eye,hand)}}
 // ---- menu: the zombie toggle and your vote (online)
 function gbMenuO(){const t=$('ozt');if(!t)return;const on=online?gbOnZM():GZM,lk=online&&gbOnZM(),ot=$('otm');if(ot)ot.style.display=(on||GZM)?'none':'';{const g=$('gbn');if(g)g.disabled=!!GZM}{const z=$('ozn');if(z)z.disabled=lk}{const z=$('gzn');if(z)z.disabled=lk}   // zombie mode: no team to pick, no bot count, and in an online room the zombie count is locked
@@ -3961,6 +3968,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (spec.mode == 'third') { view3 = 1; return; } // the normal 3rd person camera: look around freely
     view3 = 0; // first person: what they see
     yaw = targetYaw(spec.target);
+    EYE = EYP = e.cr ? 1.27 : 1.62;
     pit = targetPit(spec.target);
   }
   addEventListener('mousemove', (e) => { if (gm == 'gun' && isSpectating() && spec.mode == 'first' && spec.target) e.stopImmediatePropagation(); }, true);
@@ -4898,13 +4906,16 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
         allyGBS.fallback = 1;
         const own = GT == 2 ? GSP.c : GSP.t; // your side's spawn
         const home = inAllyContext(() => (NAV ? gbZoneAt([own.x, own.y, own.z]) : 0));
+        if (!(tk >= GB.rgT && tk - GB.rgT < 2400)) {
+        GB.rgT = tk;
         for (const b of aliveAllies()) {
           const ta = b.BG.ta;
           if (!ta) continue;
-          ta.role = 'anchor'; ta.legs = [{ t: 'go', z: home }, { t: 'hold', z: home, wait: 700, tow: GBS.Z[GBS.foeZ].c }];
+          ta.role = 'anchor'; ta.legs = [{ t: 'go', z: home }, { t: 'hold', z: home, wait: 100, tow: GBS.Z[GBS.foeZ].c }, { t: 'go', z: GBS.foeZ }, { t: 'hold', z: GBS.foeZ, wait: 200, tow: GBS.Z[GBS.foeZ].c }];
           ta.li = 0; ta.hold = null; ta.arr = 0; ta.ready = 0; ta.go = 0;
         }
         say('Fall back! Regroup at spawn!', 'callouts_negative');
+        }
       }
     }
   }
@@ -4931,7 +4942,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       const canSee = (p) => {
         const v = [p[0] - eye[0], p[1] + 1 - eye[1], p[2] - eye[2]];
         const d = Math.hypot(v[0], v[1], v[2]) || 1;
-        return d < 80 && losRay(eye, [v[0] / d, v[1] / d, v[2] / d], d) >= 0 && !gunSmoke(eye, [p[0], p[1] + 1, p[2]]);
+        const q = d < 80 && gunVis(eye, p);
+        return !!q && !gunSmoke(eye, q);
       };
       let best = null, bestScore = 1e9;
       const consider = (ent, p, rot, v, kind) => {
@@ -5156,7 +5168,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     return _end(w);
   };
   const _rrs = resetRound;
-  resetRound = function (f) { if (f) FRAGS.clear(); orders = []; GB.fp = null; MOD.stack = MOD.hold = MOD.slow = 0; GB.holdFire = 0; for (const b of GB.bots) if (b.BG) { b.BG.ord = null; b.BG.dw = 0; } GB.doorSaid = 0; if (BG) BG.dw = 0; setTimeout(captain, 1500); if (GBAD.size) { GBAD.clear(); GBS.fc.clear(); allyGBS.fc.clear(); } _rrs(f); };
+  resetRound = function (f) { if (f) FRAGS.clear(); orders = []; GB.fp = null; MOD.stack = MOD.hold = MOD.slow = 0; GB.holdFire = 0; for (const b of GB.bots) if (b.BG) { b.BG.ord = null; b.BG.dw = 0; } GB.doorSaid = 0; if (BG) BG.dw = 0; setTimeout(captain, 1500); if (GBAD.size) { GBAD.clear(); GBS.fc.clear(); if (allyGBS.fc) allyGBS.fc.clear(); } _rrs(f); };
   // radio: X opens it, 1-9 picks a line, 0 turns the page
   const LINES = [], add = (t, o) => LINES.push(Object.assign({ t }, o));
   add('Follow me!', { follow: 1 }); add('Split up: A, B, mid!', { split: 1 }); add('Stack up.', { mod: 'stack' });
