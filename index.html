@@ -286,7 +286,7 @@ function zFrame(dt,t){psw=Math.max(0,psw-dt/180);
  if(NG.visible){if(!online){N.pt=Math.atan2(P.p[1]-N.p[1],Math.hypot(P.p[0]-N.p[0],P.p[2]-N.p[2])||1)*.8;N.ea=BF.eat>0;N.gl=false;N.ch=0}
   const bi=zAnim(ZR.ng,ZS.ng,{hs:Math.hypot(N.v[0],N.v[2]),og:N.og,ly:N.rot,pt:N.pt||0,ea:N.ea,gl:N.gl,sw:bsw,spear:bik=='spear',ch:N.ch||0,t},dt,NG);BI.rotation.set(bi[0],bi[1]-(BWP(bik)?1:0),bi[2]-(BWP(bik)?.45:0))}
  if(PMD.visible)PBI=zAnim(ZR.pm,ZS.pm,{hs:Math.hypot(P.v[0],P.v[2]),og:P.og,ly:yaw+Math.PI,pt:pit,ea:eatHand!=null,gl:!!P.gl,sw:psw,spear:lastK=='spear',ch:chT,t},dt,PMD);
- {const q=lastK=='spear'&&chHand!='off'&&chT>0&&chT<=175?zLerp(ZF,chT):[0,0,0,0,0,0,0,0],bq=ZS.bq||[-1,-32,-8],tg0=[q[0]+q[6]*(-.25*innerWidth+zhs()),q[1]+q[6]*(-.4*innerHeight+zhs()),q[2]*zhs()/100,q[3],q[4],q[5]+q[6]*(-103-bq[2])],tg=zXq()||tg0;const c=ZS.fp||(ZS.fp=[0,0,0,0,0,0]),kk=Math.min(1,dt/70);for(let i=0;i<6;i++)c[i]+=(tg[i]-c[i])*kk;const s=c.map(v=>v.toFixed(1)).join();if(s!==ZS.fs){ZS.fs=s;const h=$('hold').style;h.setProperty('--cx',c[0]+'px');h.setProperty('--cy',c[1]+'px');h.setProperty('--cz',c[2]+'px');h.setProperty('--crx',c[3]+'deg');h.setProperty('--cry',c[4]+'deg');h.setProperty('--crz',c[5]+'deg')}}}
+ {const q=lastK=='spear'&&chHand!='off'&&chT>0&&chT<=175?zLerp(ZF,chT):[0,0,0,0,0,0,0,0],bq=ZS.bq||[-1,-32,-8],tg0=[q[0]+q[6]*(-.25*innerWidth+zhs()),q[1]+q[6]*(-.4*innerHeight+zhs()),q[2]*zhs()/100,q[3],q[4],q[5]+q[6]*(-103-bq[2])],tg=zXq()||tg0;const c=ZS.fp||(ZS.fp=[0,0,0,0,0,0]),kk=(window.HSNAP?1:Math.min(1,dt/70));for(let i=0;i<6;i++)c[i]+=(tg[i]-c[i])*kk;const s=c.map(v=>v.toFixed(1)).join();if(s!==ZS.fs){ZS.fs=s;const h=$('hold').style;h.setProperty('--cx',c[0]+'px');h.setProperty('--cy',c[1]+'px');h.setProperty('--cz',c[2]+'px');h.setProperty('--crx',c[3]+'deg');h.setProperty('--cry',c[4]+'deg');h.setProperty('--crz',c[5]+'deg')}}}
 var bok=null;
 function botOff(){const k=online?(N.ok&&N.ok!='shield'?N.ok:null):(TO.b.n>0?'totem':null),on=!!fight&&(!online||!!mpOpp)&&!!k&&BT.rt<=0;if(BO.visible!==on)BO.visible=on;if(birev2===imgRev&&bok===k)return;birev2=imgRev;bok=k;while(BO.children.length)BO.remove(BO.children[0]);if(!k)return;const m=new T.MeshBasicMaterial({map:icoTex(ID[k]),transparent:true,alphaTest:.1,side:T.DoubleSide});{const q=itemX(m.map,.7);q.position.set(BWP(k)?.3:0,BWP(k)?.3:0,0);BO.add(q);BO.rotation.set(0,-1.35,BWP(k)?-.7:-.25)}}
 var PGC={},ICT={rev:-1,m:{}};const PGc=z=>PGC[z]||(PGC[z]=new T.PlaneGeometry(z,z)),ZGW=new WeakMap(),zGM=t=>{let m=t&&ZGW.get(t);if(!m){m=zGlintMat(t);if(t)ZGW.set(t,m)}return m},zDisp=g=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.dispose)o.dispose()});
@@ -377,6 +377,7 @@ const XPG=[],XPOG=[];
 function zEv(e){if(!online)return;e.i=++mpS.xi;mpS.xe.push(e);if(mpS.xe.length>12)mpS.xe.shift()}
 function zClrG(){XPG.forEach(q=>S.remove(q.m));XPG.length=0;XPOG.forEach(q=>S.remove(q.m));XPOG.length=0}
 function zRecv(e){
+ if(e.t=='say'){lg('Team mate: '+e.s);return}
  if(e.t=='xb'){const m=new T.Mesh(POG,XPM);S.add(m);XPG.push({p:[e.x,e.y,e.z],v:[e.vx,e.vy,e.vz],m,l:0});snd('potthrow',[e.x,e.y,e.z])}
  else if(e.t=='xs'){const q=XPG.shift();if(q)S.remove(q.m);const c=[e.x,e.y,e.z];potP(c,[.5,1,.3],30,.12,.15);snd('potbreak',c);for(const v of e.v||[]){const m=new T.Mesh(POG,XPM);m.scale.setScalar(.35);S.add(m);XPOG.push({p:c.slice(),v:[(Math.random()-.5)*.2,.1+Math.random()*.1,(Math.random()-.5)*.2],xp:v,l:0,m})}}
 
@@ -1528,7 +1529,7 @@ function frame(t){requestAnimationFrame(frame);const pfS=performance.now();zGlin
  if(locked&&document.visibilityState=='visible'){fpsAcc+=dt;fpsN++;if(fpsAcc>=3000){const fps=fpsN/(fpsAcc/1000);fpsAcc=0;fpsN=0;if(fpsSkip)fpsSkip=0;else if(fps<14&&!perf&&!autoPerf){autoPerf=1;apOn=1;perf=1;R.setPixelRatio(RSF());R.setSize(innerWidth,innerHeight,false);ui.width=0;imgRev++;lg('Low frame rate: Performance mode on')}}}else{fpsAcc=0;fpsN=0}
  if(invOpen&&t-lfx>250){lfx=t;fxR()}if(invOpen&&t-lpv>90){lpv=t;pmR()}if(locked||(online&&fight)||(invOpen&&invG)){acc+=Math.min(500,rdt)*spd;yaw+=((pr('lookl')?1:0)-(pr('lookr')?1:0))*dt*.0025;pit=Math.max(-1.55,Math.min(1.55,pit+((pr('looku')?1:0)-(pr('lookd')?1:0))*dt*.002));let n=0;const tb=performance.now();while(acc>=50&&n++<10&&performance.now()-tb<45){const q0=performance.now();tick();pTk=pTk*.9+(performance.now()-q0)*.1;acc-=50}acc=Math.min(acc,60);}
  const a=Math.min(1,acc/50),l=(x,y)=>x+(y-x)*a;cam.position.set(l(P.pp[0],P.p[0]),l(P.pp[1],P.p[1])+l(EYP,EYE),l(P.pp[2],P.p[2]));if(view3){const bx=cam.position.x,by=cam.position.y,bz=cam.position.z,c3=Math.cos(pit);PMD.position.set(bx,by-l(EYP,EYE),bz);PMD.rotation.y=yaw+Math.PI;cam.position.set(bx+Math.sin(yaw)*c3*3.6,Math.max(.4,by-Math.sin(pit)*3.6),bz+Math.cos(yaw)*c3*3.6)}
- PMD.visible=!!view3&&!(window.GB&&GB.pc);PMD.scale.y=(P.hh||1.8)/1.8;armorVis();NG.visible=(!online||!!mpOpp)&&!(window.GB&&(GB.pDead||GB.nDead));if(view3!==v3p){v3p=view3;$('hand').style.display=$('hand2').style.display=view3?'none':''}
+ PMD.visible=!!view3&&!(window.GB&&GB.pc);PMD.scale.y=(P.hh||1.8)/1.8;armorVis();NG.visible=(!online||!!mpOpp&&!(mpOpp.presence&&mpOpp.presence.gh))&&!(window.GB&&(GB.pDead||GB.nDead));if(view3!==v3p){v3p=view3;$('hand').style.display=$('hand2').style.display=view3?'none':''}
  {let q=bwHand&&bwK=='bow'?Math.min(1,bwT/20):0;q=q<1?q*q:1;const fv=fov*(1-q*.15)*(1-(window.GN?GN.zf:0));if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}}cam.rotation.set(pit,yaw,0);if(REP.on)repCam();lstn();wl(P.gl&&locked?Math.min(.3,Math.hypot(P.v[0],P.v[1],P.v[2])*.2):0);
  L0=[-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)];bhUpd();
  NG.position.set(l(N.pp[0],N.p[0]),l(N.pp[1],N.p[1]),l(N.pp[2],N.p[2]));NG.scale.y=(N.hh||1.8)/1.8;{const d=Math.atan2(Math.sin(N.rot-(ZS.nr||0)),Math.cos(N.rot-(ZS.nr||0)));ZS.nr=(ZS.nr||0)+d*Math.min(1,dt/45);NG.rotation.y=ZS.nr}{const far=Math.hypot(NG.position.x-cam.position.x,NG.position.z-cam.position.z)>32;if(far!==GLF){GLF=far;if(!GLL){GLL=[];for(const g of[AR,AR2,TB.G1,TB.G2])g.traverse(o=>{if(o.userData.gl)GLL.push(o)})}GLL.forEach(o=>o.visible=!far)}}SH.visible=!!shieldOn&&N.dis<=0;HBX.visible=!!showHB;HBX.position.set(NG.position.x,NG.position.y,NG.position.z);updFx(ptk(dt));updSmash(ptk(dt));updSpr(ptk(dt));botItem();botOff();bsw=Math.max(0,bsw-dt/180);NM.forEach(m=>m.emissive.setHex(N.fl?0x991111:0));
@@ -1665,7 +1666,7 @@ function plInit(){PIG=new T.Group();PIG.position.set(0,-.62,.1);ZR.pm.a[1][0].ad
 function plBuild(G,k,sz){while(G.children.length)G.remove(G.children[0]);if(!k||k=='shield'||ID[k]===undefined)return;const m=new T.MeshBasicMaterial({map:icoTex(ID[k]),transparent:true,alphaTest:.1,side:T.DoubleSide}),w=BWP(k);{const q=itemX(m.map,sz);q.position.set(w?.3:0,w?.3:0,0);G.add(q)}if(GLID.has(ID[k])){const gm=zGM(m.map);for(const z of[-3,3]){const q=new T.Mesh(PGc(sz),gm);q.position.set(w?.3:0,w?.3:0,z*.0105*sz/.85);G.add(q)}}}
 function plFrame(dt){if(!PIG||!view3)return;const k1=hk()||null,k2=offK()||null;
  if(k1!==PIK||k2!==POK||PIR!==imgRev){PIK=k1;POK=k2;PIR=imgRev;plBuild(PIG,k1,.85);plBuild(PIO,k2,.7)}
- const w=BWP(k1);PIG.rotation.set(PBI[0],PBI[1]-(w?1:0),PBI[2]-(w?.45:0));PIO.rotation.set(0,-1.35,BWP(k2)?-.7:-.25)}
+ const w=BWP(k1);PIG.rotation.set(PBI[0],PBI[1]-(w?1:0),PBI[2]-(w?.45:0));PIO.rotation.set(0,-1.35,BWP(k2)?-.7:-.25);if(gm=='gun'&&window.GUNS&&GUNS[k1]&&!(window.DRAWU<.52))for(let s=0;s<2;s++)for(const a of ZR.pm.a[s]){a.rotation.order='YXZ';a.rotation.set(s?-1.45:-1.3,s?0:.65,0)}}
 function shdPlyInit(){SPL={k:[0,0],g:[]};[ZR.pm.a[1][0],ZR.pm.a[0][0]].forEach(p=>{const g=shdMesh();g.scale.setScalar(.052);g.visible=false;p.add(g);SPL.g.push(g)})}
 function shdPly(dt){if(!SPL)return;
  for(let i=0;i<2;i++){const g=SPL.g[i],s=i?-1:1,has=!!view3&&(i?offK():hk())=='shield',up=has&&shdHand==(i?'off':'main')&&tk>=shdCD;g.visible=has;SPL.k[i]+=((up?1:0)-SPL.k[i])*Math.min(1,dt/80);if(!has)continue;const k=SPL.k[i];
@@ -2577,7 +2578,7 @@ function gunBotTick(){
  const h=BT.hist[Math.max(0,BT.hist.length-1-react)],dist=Math.hypot(P.p[0]-N.p[0],P.p[2]-N.p[2]),
   AT=TA&&TA.aim?TA.aim:null,dx=AT?AT[0]-eb[0]:h[0]+h[3]*1.5-eb[0],dy=AT?AT[1]-eb[1]:h[1]+1+.35*skill+h[4]*.5-eb[1],dz=AT?AT[2]-eb[2]:h[2]+h[5]*1.5-eb[2],hd=Math.hypot(dx,dz)||.001,
   wy=Math.atan2(-dx,-dz),wp=Math.atan2(dy,hd),dw=Math.atan2(Math.sin(wy-BT.yaw),Math.cos(wy-BT.yaw));
- const blind=tk<BG.blind;if(blind)BT.yaw+=(Math.random()-.5)*.25;else{BT.yaw+=dw*aimK+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,wp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
+ const blind=tk<BG.blind;if(blind)BT.yaw+=(Math.random()-.5)*.25;else{BT.yaw+=dw*Math.min(1,aimK*1.8)+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,wp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
  // weapon by range: Desert Eagle close, AK in the middle, Barrett far
  const dW=(TA&&TA.st!='engage')?(TA.kp?Math.hypot(TA.kp[0]-N.p[0],TA.kp[2]-N.p[2]):24):dist;let want=BG.k;if(dW<11)want='g_desert_eagle';else if(dW>38)want='g_barrett_m82';else if(BG.ta&&BG.ta.role=='sniper'&&dW>14)want='g_barrett_m82';else if(dW>16&&dW<32)want='g_ak47';else if(want=='g_barrett_m82'&&dW<32)want='g_ak47';else if(want=='g_desert_eagle'&&dW>16)want='g_ak47';
  if(BG.sw>0)BG.sw--;
@@ -2585,13 +2586,13 @@ function gunBotTick(){
  BT.k=BG.k;const k=BG.k,g=GUNS[k];
  if(BG.rl&&tk>=BG.rl){BG.rl=0;BG.a[BG.rk]=GUNS[BG.rk].mag}
  if(BG.a[k]<=0&&BG.rl<=0&&BG.sw<=0){BG.rk=k;BG.rl=tk+Math.round(g.rl*[1.5,1.2,1.2,1.2,1,.9][gd]);BG.cd=BG.rl;gunBotSnd('gr_'+k,N.p)}
- const vx=P.p[0]-eb[0],vy=P.p[1]+1-eb[1],vz=P.p[2]-eb[2],vd=Math.hypot(vx,vy,vz)||1,los=losRay(eb,[vx/vd,vy/vd,vz/vd],vd)>=0&&!gunSmoke(eb,[P.p[0],P.p[1]+1,P.p[2]]),
+ const vx=P.p[0]-eb[0],vy=P.p[1]+1-eb[1],vz=P.p[2]-eb[2],vd=Math.hypot(vx,vy,vz)||1,los=[[0,1,0],[0,1.65,0],[0,.3,0],[.3,1,0],[-.3,1,0],[0,1,.3],[0,1,-.3]].some(o=>{const x=vx+o[0],y=P.p[1]+o[1]-eb[1],z=vz+o[2],d=Math.hypot(x,y,z)||1;return losRay(eb,[x/d,y/d,z/d],d)>=0})&&!gunSmoke(eb,[P.p[0],P.p[1]+1,P.p[2]]),
   D0=[-Math.sin(BT.yaw)*Math.cos(BT.pit),Math.sin(BT.pit),-Math.cos(BT.yaw)*Math.cos(BT.pit)],err=Math.acos(Math.max(-1,Math.min(1,(D0[0]*vx+D0[1]*vy+D0[2]*vz)/vd)));
  if(!los)BG.ls=tk;
  // movement: hold the weapon's range, strafe, stay inside the arena
  let fwd=0,str=0,jump=0,spr=0;const lo=(k=='g_barrett_m82'?34:k=='g_ak47'?13:5)+(BG.fr||0),hi=(k=='g_barrett_m82'?60:k=='g_ak47'?22:10)+(BG.fr||0);
  const tac=!!(TA&&TA.st!='engage'),seek=!tac&&!los&&tk-BG.ls>react+8;
- if(seek){fwd=1;spr=dist>18?1:0}else if(!tac&&dist>hi){fwd=1;spr=dist>hi+8?1:0}else if(!tac&&dist<lo)fwd=-1;
+ if(seek){fwd=1;spr=dist>18?1:0}else if(!tac&&dist>hi){fwd=1;spr=dist>hi+8?1:0}else if(!tac&&dist<lo)fwd=-1;if(GB.pa&&GB.holdFire&&fwd>0)fwd=0;
  if(--BG.sdT<=0){BG.sd=Math.random()<.5?-1:1;BG.sdT=5+(Math.random()*11|0);BG.cr=los&&Math.random()<.35?1:0}
  str=BG.sd*(k=='g_barrett_m82'&&!seek?.4:seek?.5:1)*(BG.rl>0||BG.sw>0?.6:1);if(tac)str=TA.jig?BG.sd*.6:0;
  const duel=los&&!blind&&(!tac||TA.jig);if(duel){str=BG.sd;if(N.og&&gd>1&&Math.random()<.025)jump=1}
@@ -2614,7 +2615,7 @@ function gunBotTick(){
   else if(BG.nd.sm&&los&&dist>20&&tk-BT.hurt<30&&Math.random()<.08*sk){BG.nd.sm--;BG.nc=tk+50;gunBotNade('nade_smoke',N.p[0]+(P.p[0]-N.p[0])*.18,N.p[1],N.p[2]+(P.p[2]-N.p[2])*.18)}}
  // shooting
  const tol=Math.atan(.75/Math.max(4,vd))*(k=='g_barrett_m82'?.55:1.1);
- if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&tk-BG.ls>react+4&&err<tol&&!blind&&!(GB.pa&&GB.holdFire&&!(BT.hurt>0&&tk-BT.hurt<60))){
+ if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&tk-BG.ls>react+4&&err<tol&&!blind){
   BG.bs=(tk-BG.lf<=g.rate+3)?Math.min(8,BG.bs+1):0;BG.lf=tk;BG.a[k]--;
   let cd=g.rate+(g.au?0:Math.round(Math.random()*(6-skill*5)));
   if(g.au){BG.burst++;if(BG.burst>=3+(Math.random()*4|0)){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
@@ -2995,7 +2996,7 @@ GD.forEach(g=>{g.wt=GWT[g.k.slice(2)]||3});
 GUNS.g_ak47.rcm=1.55;GUNS.g_ak47.rcr=1;GUNS.g_ak47.rch=.013;
 // drawing a gun takes a short moment (ticks, 20 per second): pistols a quarter of a second, rifles about 0.4 s, the Barrett 0.7 s
 const GDR={g_m1911:5,g_desert_eagle:6,g_colt_python:6,g_smith_and_wesson_model_29:7,g_heckler_and_koch_mp5:7,g_thompson_submachine_gun:8,g_ak47:8,g_m4a1:8,g_fn_scar:9,g_springfield_m1a:9,g_winchester_model_70:12,g_barrett_m82:14,g_remington_870:8,g_spas_12:9,g_aa12:10};
-GD.forEach(g=>{g.dr=GDR[g.k]||18});
+GD.forEach(g=>{g.dr=g.rl});
 Object.assign(GN,{sp:0,lf:-99,sw0:0,de:0,dn:1});
 function gunDraw(){const g=GUNS[hk()];if(!g)return;const d=tk+g.dr;GN.de=d;GN.dn=g.dr;GN.cd=GN.rl>tk?d:Math.max(GN.cd,d);GN.qk=null}
 {const _ss=setSel;setSel=function(i){const w=hk();_ss(i);if(hk()!==w){gunDraw();if(NADES[hk()])NDS.dr=tk+9}}}
@@ -3369,7 +3370,7 @@ function gzPts(n,base){   // zombie spawn points: spread over the whole area aro
 // who the zombies hunt: you (and, online, the other player). One distance field per target, shared by every zombie.
 var GZ={tg:[],pln:[null,null],al:0,zs:[]};   // pln = the group plan per target (where the flank spots are, who goes where, when they all rush); al = tick of the last time a zombie got hurt
 function gzPrep(){GZ.tg=[];GZ.h=null;if(rd.st!='fight')return;GZ.h=new Map();for(const z of GB.bots){if(z.dead||!z.z)continue;const k=Math.floor(z.N.p[0]/2)+','+Math.floor(z.N.p[2]/2);let a=GZ.h.get(k);if(!a)GZ.h.set(k,a=[]);a.push(z)}if(!NAV)gunNavBuild();const add=(p,yw,hp,guest)=>{if(hp<=0)return;const nd=gunNavNode(p[0],p[1],p[2]);let f=null;if(nd>=0){f=gbField(nd);GZ.last=GZ.last||{};GZ.last[guest?1:0]=f}else f=GZ.last&&GZ.last[guest?1:0];GZ.tg.push({p,yaw:yw,f,guest})};
- if(!GB.down)add(P.p,yaw,PHP,0);if(online&&GB.co){const o=mpOpp&&mpOpp.presence;if(o&&!GB.gDown)add(N.p,+o.yw||0,+o.hp||1,1)}gzPlans()}
+ if(!GB.down&&!GB.pc)add(P.p,yaw,PHP,0);if(online&&GB.co){const o=mpOpp&&mpOpp.presence;if(o&&!GB.gDown)add(N.p,+o.yw||0,+o.hp||1,1)}gzPlans()}
 // ---- group plan: the zombies do not queue down the shortest path. They split into groups, every group walks (by a different route) to its own spot around you, they wait there for each other and then all rush together.
 function gzSlots(T,zs){const f=T.f,n=zs.length,K=Math.min(n,3);let C=[];
  for(const[lo,hi]of[[19,25],[14,32],[9,48]]){C=[];for(let id=0;id<f.length;id++){const v=f[id];if(v>=lo&&v<=hi)C.push(id)}if(C.length>=K*4)break}
@@ -3459,6 +3460,7 @@ GB.gzSend=(d,t,p)=>{GB.zhL.push({i:++GB.zhN,d,t,x:+p[0].toFixed(1),z:+p[2].toFix
 function gbCfgCheck(){if(!online||gm!='gun'||!fight)return;const c=gbCfg();if(c!==GB.cfg&&mpOpp){GB.cfg=c;resetRound(1)}}
 {const _mt=mpTick;mpTick=function(){_mt();gbOnRecv();if(GB.co){if(mpRole==1){if(GB.bm){const k=GT;GT=1;try{gbPre()}finally{GT=k}}gbTick();gbCoCheck()}else gbRepTick()}gbCfgCheck()}}
 {const _mp2=mpPres;mpPres=function(){const o=_mp2();o.zm=GZM?1:0;o.zv=GZN;o.ss=GB.ss;if(online&&GB.co){o.dw=GB.down?1:0;if(mpRole==1){o.bri=GB.rid;o.bz=gbEnc();o.bq=++GB.bqN;o.zn=GB.zN;o.zh=GB.zhL;o.rw=GB.rw}else o.bh=GB.bhL}return o}}
+{const _mp3=mpPres;mpPres=function(){const o=_mp3();o.gh=window.GB&&GB.pc?1:0;return o}}
 {const _hp=hurtP;hurtP=function(d,tag,from,kb){if(GB.down)return;return _hp(d,tag,from,kb)}}
 {const _gf2=gunFire;gunFire=function(k,L,eye,hand){if(GB.down)return;return _gf2(k,L,eye,hand)}}
 // ---- menu: the zombie toggle and your vote (online)
@@ -3520,7 +3522,7 @@ function gwHide(){const e=document.getElementById('gwx');if(e)e.style.display='n
 function gbAim(b){
  if(!(GB.bm&&online)){gunBotTick();return}
  const G=b.sv&&b.sv.N,o=mpOpp&&mpOpp.presence,eye=[N.p[0],N.p[1]+1.62,N.p[2]],L=[];
- if(!b.ally){if(!GB.down)L.push({k:'host',p:P.p});if(G&&o&&!GB.gDown)L.push({k:'guest',p:G.p,e:G})}
+ if(!b.ally){if(!GB.down&&!GB.pc)L.push({k:'host',p:P.p});if(G&&o&&!GB.gDown)L.push({k:'guest',p:G.p,e:G})}
  for(const x of GB.bots)if(x!==b&&!x.dead&&!!x.ally!==!!b.ally)L.push({k:'bot',x,p:x.N.p,e:x.N});
  let best=null,bs=1e9;for(const t of L){const v=[t.p[0]-eye[0],t.p[1]+1-eye[1],t.p[2]-eye[2]],d=Math.hypot(...v)||1,seen=d<80&&losRay(eye,v.map(c=>c/d),d)>=0;
   const sc=d+(seen?0:1000)-(seen&&b.tgE===(t.x||t.k)?6:0);if(sc<bs){bs=sc;best=t}}
@@ -3811,18 +3813,18 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
         src.updateMatrixWorld(true);
         src.traverse((o) => {
           if (!o.isMesh) return;
-          const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld);
-          let l = byMat.get(o.material); if (!l) byMat.set(o.material, (l = []));
-          l.push(g);
-        });
-        for (const [mat, list] of byMat) {
-          const g = new T.BufferGeometry();
-          for (const name of ['position', 'normal', 'uv']) {
-            if (!list[0].attributes[name]) continue;
-            const data = [];
-            for (const q of list) data.push(...q.attributes[name].array);
-            g.setAttribute(name, new T.Float32BufferAttribute(data, list[0].attributes[name].itemSize));
+          const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+          const n = g.attributes.position.count, groups = o.geometry.groups.length ? o.geometry.groups : [{ start: 0, count: n, materialIndex: 0 }];
+          g.applyMatrix4(o.matrixWorld);
+          for (const q of groups) {
+            const mat = Array.isArray(o.material) ? o.material[q.materialIndex] : o.material;
+            let d = byMat.get(mat); if (!d) byMat.set(mat, (d = { position: [], normal: [], uv: [] }));
+            for (const k in d) { const z = g.attributes[k].itemSize; d[k].push(...g.attributes[k].array.slice(q.start * z, (q.start + q.count) * z)); }
           }
+        });
+        for (const [mat, d] of byMat) {
+          const g = new T.BufferGeometry();
+          for (const k in d) g.setAttribute(k, new T.Float32BufferAttribute(d[k], k == 'uv' ? 2 : 3));
           out.add(new T.Mesh(g, mat));
         }
         out.scale.setScalar((0.35 + 0.75 * Math.min(size, 40) / 40) / size);
@@ -3842,7 +3844,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     }
     body() {
       this.bot1 = this.hold(this.bot1, BT.k, NG);
-      this.me = this.hold(this.me, hk(), PMD);
+      this.me = this.hold(this.me, window.DRAWU < 0.32 ? window.DRAWKEY : hk(), PMD);
       for (const s of [this.bot1, this.me]) if (s.obj) { s.obj.position.set(0.24, 1.3, 0.55); s.obj.rotation.y = Math.PI; }
       if (this.bot1.obj) BI.visible = false; // the flat item picture is replaced by the model
     }
@@ -4280,34 +4282,45 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     return F[F.length - 1][1];
   }
   const O = [0, 0, 0, 0, 0, 0];
+  const _swing = doSwing;
+  doSwing = function (h) { if (!(gm == 'gun' && h != 'off' && hk() == 'cs_knife')) _swing(h); };
   // drawing a weapon: 0 = hand goes back, 1 = hand goes up over the head
   const DRAW = { t0: -1e9, type: 0, k: null };
   function drawT() {
     const k = gm == 'gun' ? hk() : null;
-    if (k !== DRAW.k) { DRAW.k = k; DRAW.type = Math.random() * 2 | 0; DRAW.t0 = k ? performance.now() : -1e9; KNIFE.t0 = -1e9; }
-    return (performance.now() - DRAW.t0) / 1000;
+    if (k !== DRAW.k) { DRAW.prev = DRAW.k; DRAW.dur = window.GUNS && GUNS[k] ? GUNS[k].rl / 20 : /^nade/.test(k) ? 0.4 : 0.55; DRAW.k = k; DRAW.type = Math.random() * 2 | 0; DRAW.t0 = k ? performance.now() : -1e9; KNIFE.t0 = -1e9; }
+    const u = (performance.now() - DRAW.t0) / 1000 / (DRAW.dur || 0.55) * 0.52;
+    window.DRAWU = u; window.DRAWKEY = u < 0.32 ? DRAW.prev : k;
+    return u;
   }
   function drawPose(t) {
     const W = innerWidth, H = innerHeight;
-    const far = DRAW.type ? [-0.06 * W, -0.72 * H, 0, -35, 0, -35] : [0.24 * W, 0.46 * H, 0.08 * H, 28, 0, 30];
+    const far = DRAW.type ? [-0.06 * W, -0.72 * H, 0, -35, 0, -35] : [0.24 * W, -0.34 * H, 0.08 * H, 28, 0, 30];
     const over = DRAW.type ? [0, 0.05 * H, 0, 8, 0, 6] : [-0.04 * W, -0.05 * H, -0.04 * H, -6, 0, -8];
-    return track(t, [[0, O], [0.17, far], [0.24, far], [0.42, over], [0.52, O]]);
+    return track(t, [[0, O], [0.2, far], [0.34, far], [0.45, over], [0.52, O]]);
   }
+  // the hand only moves; the way the blade points is set on the knife model itself (bladeTurn)
   function knifePose() {
-    const W = innerWidth, H = innerHeight, t = (performance.now() - KNIFE.t0) / 1000;
-    if (KNIFE.type == 1) {   // up-left with the blade turned in, straight across to the right, turning it out
-      const a = [-0.46 * W, -0.22 * H, 0, 0, 55, -14], b = [0.14 * W, -0.22 * H, 0, 0, -48, -14];
-      return track(t, [[0, O], [0.2, a], [0.24, a], [0.46, b], [0.68, O]], 3);
-    }
-    if (KNIFE.type == 2) {   // up (below the head), then down-left, blade facing out
-      const a = [0.03 * W, -0.27 * H, 0, 0, -32, -8], b = [-0.5 * W, 0.3 * H, -0.05 * H, 0, -32, -48];
-      return track(t, [[0, O], [0.17, a], [0.21, a], [0.34, b], [0.58, O]]);
-    }
-    if (KNIFE.type == 3) {   // twist the wrist, bring it to the heart, both hands drive it forward
-      const a = [-0.25 * W, 0.04 * H, 0.05 * H, 0, -25, 78], b = [-0.25 * W, -0.14 * H, -0.5 * H, -22, -25, 78];
-      return track(t, [[0, O], [0.24, a], [0.36, a], [0.46, b], [0.54, b], [0.8, O]]);
-    }
+    const W = innerWidth, H = innerHeight, t = (performance.now() - KNIFE.t0) / 1000, P2 = (x, y, z) => [x * W, y * H, (z || 0) * H, 0, 0, 0];
+    if (KNIFE.type == 1) { const a = P2(-0.34, -0.08), b = P2(0.08, -0.08); return track(t, [[0, O], [0.2, a], [0.24, a], [0.46, b], [0.68, O]], 3); }
+    if (KNIFE.type == 2) { const a = P2(0.01, -0.13), b = P2(-0.34, 0.14); return track(t, [[0, O], [0.17, a], [0.21, a], [0.34, b], [0.58, O]]); }
+    if (KNIFE.type == 3) { const a = P2(-0.19, 0.05, 0.04), b = P2(-0.19, -0.1, -0.45); return track(t, [[0, O], [0.24, a], [0.36, a], [0.46, b], [0.54, b], [0.8, O]]); }
     return O;
+  }
+  // blade direction: x right, y up, z towards you. [x, y, z, roll of the wrist]
+  const D0 = [0.61, 0.79, 0, 0];
+  function bladeTurn() {
+    const G = HP.g[0], m = G && G.children[0];
+    if (!m || gm != 'gun' || hk() != 'cs_knife') return;
+    const q0 = m.userData.q0 || (m.userData.q0 = m.quaternion.clone()), t = (performance.now() - KNIFE.t0) / 1000;
+    let v = D0;
+    if (KNIFE.type == 1 && t < 0.68) { const a = [-0.45, 0.65, 0.6, 0], b = [0.75, 0.5, -0.45, 0]; v = track(t, [[0, D0], [0.2, a], [0.24, a], [0.46, b], [0.68, D0]], 3); }
+    else if (KNIFE.type == 2 && t < 0.58) { const a = [0.45, 0.86, -0.25, 0], b = [-0.6, 0.45, -0.65, 0]; v = track(t, [[0, D0], [0.17, a], [0.21, a], [0.34, b], [0.58, D0]]); }
+    else if (KNIFE.type == 3 && t < 0.8) { const a = [-0.12, 0.66, -0.74, 0.6], b = [-0.1, 0.55, -0.83, 0.6]; v = track(t, [[0, D0], [0.24, a], [0.36, a], [0.46, b], [0.54, b], [0.8, D0]]); }
+    const d = new T.Vector3(v[0], v[1], v[2]).normalize(), from = new T.Vector3(D0[0], D0[1], 0).normalize();
+    const turn = new T.Quaternion().setFromUnitVectors(from, d).premultiply(new T.Quaternion().setFromAxisAngle(d, -v[3]));
+    const qp = G.getWorldQuaternion(new T.Quaternion());
+    m.quaternion.copy(qp).invert().multiply(turn).multiply(qp).multiply(q0);
   }
   // the left hand that grips the right one during the stab
   const LH = document.createElement('div');
@@ -4320,7 +4333,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     LH.style.display = on ? 'block' : 'none';
     if (!on) return;
     const W = innerWidth, H = innerHeight, p = knifePose(), g = Math.min(ease(0, 0.24, t), 1 - ease(0.54, 0.8, t));
-    const x = W * 0.12 + (W * 0.75 + p[0] - W * 0.12) * g, y = H * 1.15 + (H * 0.79 + p[1] - H * 1.15) * g;
+    const x = W * 0.12 + (W * 0.66 + p[0] - W * 0.12) * g, y = H * 1.15 + (H * 0.76 + p[1] - H * 1.15) * g;
     const w = W * 0.085 * (1 + p[2] / H * 0.5);
     Object.assign(LH.style, { width: w + 'px', height: H * 0.75 + 'px', left: x - w * 0.8 + 'px', top: y + 'px', transform: 'rotate(38deg)' });
   }
@@ -4328,7 +4341,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   window.HANIM = (rig, obj) => {
     const t = drawT(), k = (performance.now() - KNIFE.t0) / 1000;
     let x = 0, y = 0, two = 0;
-    if (t < 0.52) x = track(t, [[0, [0]], [0.17, [DRAW.type ? -1.6 : 1.7]], [0.24, [DRAW.type ? -1.6 : 1.7]], [0.52, [0]]])[0];
+    if (t < 0.52) x = track(t, [[0, [0]], [0.2, [-1.6]], [0.34, [-1.6]], [0.52, [0]]])[0];
     else if (KNIFE.type == 1 && k < 0.68) [x, y] = track(k, [[0, [0, 0]], [0.2, [-0.5, 0.9]], [0.24, [-0.5, 0.9]], [0.46, [-0.5, -0.8]], [0.68, [0, 0]]], 3);
     else if (KNIFE.type == 2 && k < 0.58) [x, y] = track(k, [[0, [0, 0]], [0.17, [-0.7, -0.1]], [0.21, [-0.7, -0.1]], [0.34, [0.5, 0.8]], [0.58, [0, 0]]]);
     else if (KNIFE.type == 3 && k < 0.8) { [x, y] = track(k, [[0, [0, 0]], [0.24, [0.35, 0.7]], [0.36, [0.35, 0.7]], [0.46, [-0.25, 0.3]], [0.8, [0, 0]]]); two = 1; }
@@ -4336,17 +4349,29 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       arm.rotation.order = 'YXZ'; arm.rotation.x += x; arm.rotation.y += side ? y : -y * 0.3;
     }
     if (obj) {
-      obj.visible = !(t < 0.17);   // the new weapon snaps into the hand at the far point
+      obj.visible = true;   // the new weapon snaps into the hand at the far point
       obj.position.set(0.24 + y * 0.3, 1.4 - 0.1 * Math.cos(x) - 0.55 * Math.sin(x), -0.1 * Math.sin(x) + 0.55 * Math.cos(x));
     }
   };
   {
     // hand pose hook (same place the grenades use)
     const _zXq = zXq;
+    let PEND = null;
+    const _hiD = handItem;
+    handItem = function (i, id) {
+      if (!i && gm == 'gun' && !view3 && !REP.on && drawT() < 0.32 && DRAW.prev) { PEND = id; return; }
+      if (!i) PEND = null;
+      _hiD(i, id);
+    };
     zXq = function () {
-      const dt = drawT();
+      const dt = drawT(), knife = gm == 'gun' && hk() == 'cs_knife';
+      // no punch swing on top of the knife moves, and no smoothing that would bend them
+      if (knife) { HP.sw[0] = -1e9; psw = 0; }
+      window.HSNAP = knife && performance.now() - KNIFE.t0 < 820;
+      bladeTurn();
       leftHand();
-      if (gm == 'gun' && !view3 && !REP.on && HP.g[0]) HP.g[0].visible = !(dt < 0.17);
+      if (HP.g[0]) HP.g[0].visible = true;
+      if (PEND !== null && !(dt < 0.32)) { const id = PEND; PEND = null; handItem(0, id); }
       if (gm == 'gun' && !view3 && !REP.on && dt < 0.52) return drawPose(dt);
       if (hk() == 'cs_knife' && gm == 'gun' && !view3 && !REP.on) {
         GN.ads = 0;
@@ -4361,7 +4386,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     const _handItem = handItem;
     handItem = function (i, id) {
       _handItem(i, id);
-      if (id !== ID.cs_knife || i) return;
+      if (id !== ID.cs_knife || i || PEND !== null) return;
       const G = HP.g[0];
       const im = IMG[id];
       if (!im || !(im.width > 16)) return;
@@ -4467,7 +4492,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
 
   // everything that listens to a noise at `pos`: bots on the other team
   function noiseHeardByBots(pos, range) {
-    if (online || gm != 'gun' || GB.zm) return;
+    if (online || gm != 'gun' || GB.zm || GB.pc) return;
     const listeners = [{ p: N.p, bot: null }];
     for (const b of GB.bots) if (!b.dead && !b.ally && !b.z) listeners.push({ p: b.N.p, bot: b });
     for (const l of listeners) {
@@ -5056,9 +5081,9 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (gm != 'gun' || online || !GTAC || rd.st != 'cage' || orders.length) return;
     const L = squad();
     if (L.length < 2 || L.some((b) => b.BG.ord)) return;
-    const plans = ['Split A, B and mid.', 'Two groups: A and B.', 'Camp A, the rest hold mid.', 'Camp B, the rest hold mid.'].filter((p) => p != lastPlan);
+    const plans = ['Split up: A and B.', 'Camp A, the rest hold B.', 'Camp B, the rest hold A.'].filter((p) => p != lastPlan);
     lastPlan = plans[Math.random() * plans.length | 0];
-    split(lastPlan[0] == 'S' ? ['A', 'B', 'mid'] : lastPlan[0] == 'T' ? ['A', 'B'] : [lastPlan[5], 'mid']);
+    split(lastPlan[0] == 'S' ? ['A', 'B'] : [lastPlan[5], lastPlan[5] == 'A' ? 'B' : 'A']);
     say('Plan: ' + lastPlan, 'callouts_stackup');
   }
   const _gbT = gbT;
@@ -5067,7 +5092,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (!o || !r) return r;
     if (o.until == null) o.until = tk + o.dur;
     if (tk >= o.until) { BG.ord = null; return r; }
-    if ((r.st == 'engage' && !MOD.hold) || (BT.hurt > 0 && tk - BT.hurt < 40)) return r; // fight back first
+    if (r.st == 'engage' && MOD.hold) return Object.assign({}, r, { step: null });
+    if (r.st == 'engage' || (BT.hurt > 0 && tk - BT.hurt < 40)) return r; // fight back first
     const me = N.p, q = GB.me, follow = o.type == 'follow';
     if (!follow && o.dest == null) o.dest = gbSpot(placeZone(o.name));
     if (follow && (!GB.fp || Math.hypot(q[0] - GB.fp[0], q[2] - GB.fp[2]) > 3)) { const m = gunNavNode(q[0], q[1], q[2]); if (m >= 0) { GB.fn = m; GB.fp = q.slice(); } }
@@ -5077,7 +5103,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (BG.ph0 == null) BG.ph0 = Math.random() * 6;
     // sweep the view from side to side to look for enemies
     const look = (a) => { const t = a + Math.sin(tk * 0.09 + BG.ph0) * 1.2; return [me[0] + Math.cos(t) * 10, eb[1] - 0.15, me[2] + Math.sin(t) * 10]; };
-    const foe = GBS.Z[GBS.foeZ].c, wait = () => ({ st: 'hold', step: null, aim: look(Math.atan2(foe[1] - me[2], foe[0] - me[0])), walk: 1 });
+    const foe = GBS.Z[GBS.foeZ].c, wait = () => ({ st: 'hold', step: null, aim: [foe[0], eb[1] - 0.15, foe[1]], walk: 1 });
+    if (o.foes && d < 2.5) { o.dest = gbSpot(placeZone(o.name)); return r; }
     if (d < (follow ? (MOD.stack ? 2.5 : 5) : 2.5) && Math.abs(ty - me[1]) < 3.5) return wait();
     if (MOD.stack) {
       const far = Math.max(d, ...GB.bots.filter((b) => b.ally && !b.dead && b.BG && b.BG.ord && b.BG.ord.grp == o.grp).map((b) => Math.hypot(tx - b.N.p[0], tz - b.N.p[2])));
@@ -5086,6 +5113,18 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (o.nade && !MOD.hold && d > 7 && d < 22 && tk >= BG.nc) { o.nade = 0; gbExecNade([tx, tz, ty], eb); }
     const w = gbStep(gbField(follow ? GB.fn : o.dest)) || [tx, tz, ty];
     return { st: 'route', step: w, aim: look(Math.atan2(w[1] - me[2], w[0] - me[0])), walk: MOD.slow ? 1 : 0 };
+  };
+  const _look = gbT;
+  gbT = function (eb) {
+    const r = _look(eb);
+    if (!r || r.st == 'engage') return r;
+    const K = GBS.know, me = N.p, at = (a) => [me[0] + Math.cos(a) * 10, eb[1] - 0.1, me[2] + Math.sin(a) * 10];
+    if (K && K.p && K.src != 'seen' && K.src != 'step' && tk - K.t < 14 && Math.hypot(K.p[0] - me[0], K.p[2] - me[2]) < 35) return Object.assign({}, r, { aim: at(tk * 0.55) });
+    if (r.st != 'hold' || !r.aim) return r;
+    const g = K && K.p && tk - K.t < 400 ? K.p : r.aim, base = Math.atan2(g[2] - me[2], g[0] - me[0]);
+    for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.3, -2.3, 3.14])
+      if (losRay(eb, [Math.cos(base + o), 0, Math.sin(base + o)], 7) >= 0) return Object.assign({}, r, { aim: at(base + o + Math.sin(tk * 0.05) * 0.15) });
+    return r;
   };
   const inLane = (x, z) => x >= 10 && x < 15 && z >= -7 && z < 10;
   const _door = gbT;
@@ -5141,7 +5180,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     box.textContent = asking ? 'How many at ' + asking + '? Press 1-9' : LINES.slice(page * 9, page * 9 + 9).map((l, i) => i + 1 + '  ' + l.t).join('\n') + '\n0  more (' + (page + 1) + '/' + Math.ceil(LINES.length / 9) + ')\nX  close';
   };
   const close = () => { open = false; asking = null; draw(); };
-  const myLine = (text, sound) => { lg('You: ' + text); if (sound) mcgSay(sound, 1); };
+  const myLine = (text, sound) => { lg('You: ' + text); if (online && GB.co) zEv({ t: 'say', s: text }); if (sound) mcgSay(sound, 1); };
   function pick(l) {
     if (l.ask) { asking = l.ask; return draw(); }
     close();
@@ -5159,7 +5198,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     }
   }
   addEventListener('keydown', (e) => {
-    const playing = gm == 'gun' && !online && fight && locked && (rd.st == 'fight' || rd.st == 'cage');
+    const playing = gm == 'gun' && fight && locked && (rd.st == 'fight' || rd.st == 'cage');
     if (!playing) { if (open) close(); return; }
     const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
     if (e.code != 'KeyX' && !(open && m)) return;
@@ -5572,10 +5611,10 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     tick = function () {
       const ghost = gm == 'gun' && isSpectating() && spec.mode == 'free' ? P.p.slice() : null;
       _tick();
-      if (ghost) P.p = ghost;
+      if (ghost && GB.pc) P.p = ghost;
       if (gm == 'gun' && isSpectating()) { if (!GB.hbKeep) { GB.hbKeep = HB.slice(); HB.fill(null); imgRev++; } } else showHotbar();
       if (GW.host) AD.roomOwner = 1; // the game forgets GW.host when a friend joins: remember it
-      if (gm != 'gun') { if (corpses.length) clearCorpses(); return; }
+      if (gm != 'gun') { if (corpses.length) clearCorpses(); if (GB.pc) { GB.pc = null; showHotbar(); $('hand').style.display = $('hand2').style.display = view3 ? 'none' : ''; } return; }
       try { receiveAdmin(); } catch (_) {}
       if (window.mcdMinigunCheck) window.mcdMinigunCheck();
       corpsePhysics();
@@ -5592,6 +5631,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       // you are dead: watch the body fall in third person, then spectate
       const c = GB.pc;
       if (c) {
+        for (const b of GB.bots) if (b.BG && b.BG.ord && b.BG.ord.type == 'follow') b.BG.ord = null;
         const e = c.e;
         P.v[0] = P.v[1] = P.v[2] = 0;
         P.pp = P.p.slice();
