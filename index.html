@@ -138,7 +138,7 @@ details{margin:8px 0;color:var(--mut)}summary{cursor:pointer;color:var(--fg)}
 <p><button id="ctlx" style="font:inherit;padding:6px 18px;cursor:pointer;background:#2e7d32;color:#fff;border:0;border-radius:6px">Done</button></p>
 </div></div>
 <div id="ldo" style="position:fixed;inset:0;z-index:100;background:#10151c;color:#eef2f6;display:flex;flex-direction:column;align-items:center;justify-content:center;font:16px 'Trebuchet MS',sans-serif"><div id="ldt">Loading textures…</div><div style="width:240px;height:8px;background:#1d242d;border:2px solid #000;margin-top:10px"><div id="ldb" style="height:100%;width:0;background:#2e7d32"></div></div></div><div id="drf"><div id="drh"></div><div id="drc"></div></div><div id="cnx"><div id="cnt"></div><div id="cnbar"><div id="cnbi"></div></div><div id="cns"></div><button id="cnl">Leave</button></div><div id="tt"></div><div id="rpv"><div class="mrow"><button id="rpp">Pause</button><select id="rps" style="font:inherit;background:#10151c;color:#eef2f6;border:1px solid #3b4654;border-radius:6px;padding:5px"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><input type="range" id="rpk" min="0" max="1000" value="0" style="flex:1;min-width:140px"><span id="rpt">0:00</span><button data-cm="0" class="on">Behind you</button><button data-cm="1">Your view</button><button data-cm="2">Orbit</button><button data-cm="3">Bot view</button><button id="rph" class="on">Highlights</button><button id="rpx">Exit</button></div></div><div id="rpe"></div><div id="trm"><div><div><canvas id="tvc" width="192" height="260"></canvas><img id="tvt" alt="" style="display:none;width:144px;image-rendering:pixelated;margin:8px auto 0;background:#1b1b1b;border:2px solid #000"></div><div style="flex:1;min-width:280px;max-width:420px"><h1 style="margin:0 0 6px;font-size:22px">Armour trims</h1><h3>Piece</h3><div class="mrow" id="trps"></div><h3>Pattern</h3><div class="mrow" id="trpg" style="max-height:240px;overflow:auto"></div><h3>Material</h3><div class="mrow" id="trmts"></div><div class="mrow"><button id="tall">Copy to all pieces</button><button id="tclr">Clear all</button><button id="tdone" class="on">Done</button></div><p id="trh" style="font-size:12px;color:var(--mut)"></p></div></div></div>
-<script src="mcduels_assets.js"></script>
+<script src="mcduels_assets.js" onerror="alert('Put mcduels_assets.js in the same folder as MCDuels.html, with exactly that name.')"></script>
 <script src="mcduels_paths.js"></script>
 <script>/*EARLY*/(function(){
 try{localStorage.getItem('x')}catch(e){var m={};try{Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}}}})}catch(e2){}}
@@ -3068,7 +3068,7 @@ function nadeToss(k,pw){if(fight&&rd.st!='fight')return 1;window.TOSSED=tk;const
  snd('swingweak');{const v=HB[sel],c=sn(v);HB[sel]=c>1?mkS(zb(v),c-1):null}imgRev++;lastK=hk();return 1}
 function gunBotNade(k,tx,ty,tz){if(BG.np)return;BG.np={k,tx,ty,tz,t:tk+NDPIN+4};snd('pinpull',N.p)}
 function gunBotNadeNow(k,tx,ty,tz){const e=[N.p[0],N.p[1]+1.5,N.p[2]],dx=tx-e[0],dz=tz-e[2],R=Math.hypot(dx,dz)||1,th=.62,v=Math.min(.9,Math.sqrt(R*.04/Math.sin(2*th)))*(1+(Math.random()-.5)*.08);
- nadeSpawn(k,e,[dx/R*v*Math.cos(th),v*Math.sin(th),dz/R*v*Math.cos(th)],'b');snd('swingweak',N.p);lg('Bot threw a '+NADES[k].n.toLowerCase())}
+ nadeSpawn(k,e,[dx/R*v*Math.cos(th),v*Math.sin(th),dz/R*v*Math.cos(th)],'b');snd('swingweak',N.p);if(sideNow())lg('Team mate threw a '+NADES[k].n.toLowerCase())}
 function gnBlocked(n){return B.has(Math.floor(n[0])+','+Math.floor(n[1])+','+Math.floor(n[2]))||(fight&&Math.hypot(n[0],n[2])>ARR+.5)}
 function nadeTick(){for(let i=GRN.length-1;i>=0;i--){const g=GRN[i];g.l++;g.v[1]-=.04;g.v[0]*=.992;g.v[2]*=.992;g.og=0;if(!g.lp)g.lp=g.p.slice();
   const sp=Math.hypot(g.v[0],g.v[1],g.v[2]),ns=Math.max(1,Math.ceil(sp/.12));
@@ -5808,7 +5808,7 @@ var DANGER={};
   else{ta.delay=30;ta.legs=[go(main,.55),hold(main,.55,{wait:120}),ex];if(k=='utility')bg.nd={he:2,fl:6,sm:3}}})}}
 {const base=gbT;gbT=function(eb){const r=base(eb),ta=BG.ta;if(!ta||ta.dead||!GBS.Z||GBS.nav!==NAV)return r;
  const home=z=>gbGo(GBS.Z[z].anchor);
- if(ta.kind=='lurer'&&r&&r.st=='engage'&&!ta.baited){ta.baited=1;ta.bait=tk+90;lg('Bot: Baiting them in, hold your fire!')}
+ if(ta.kind=='lurer'&&r&&r.st=='engage'&&!ta.baited){ta.baited=1;ta.bait=tk+90;if(sideNow())lg('Team mate: Baiting them in, hold your fire!')}
  if(tk<ta.bait){const w=home(ta.home);if(w)return{st:'chase',step:w,aim:[P.p[0],P.p[1]+1.3,P.p[2]],walk:0,kp:GBS.know.p,jig:1}}
  const T=ta.trade;if(T&&tk<T.u&&(!r||r.st!='engage')){const w=home(gbZoneAt(T.p));if(w)return{st:'chase',step:w,aim:[T.p[0],T.p[1]+1.4,T.p[2]],walk:0,kp:T.p}}
  return r}}
@@ -5816,7 +5816,7 @@ var DANGER={};
  let best=null,d=14;for(const o of GB.bots){if(o.dead||o.z||!o.BG||!o.BG.ta||!!o.ally!==!!b.ally)continue;const q=Math.hypot(o.N.p[0]-b.N.p[0],o.N.p[2]-b.N.p[2]);if(q<d){d=q;best=o}}
  if(best)best.BG.ta.trade={p:P.p.slice(),u:tk+60}}}
 const sideNow=()=>!!(GB.cur&&GB.cur.BG===BG&&GB.cur.ally);
-{const base=gunBotNadeNow;gunBotNadeNow=function(k,x,y,z){const n=GRN.length;base(k,x,y,z);if(k=='nade_flash'&&GRN.length>n){GRN[GRN.length-1].tm=sideNow();lg((sideNow()===!!GB.pa?'Team':'Enemy')+' bot: Flash out, look away!')}}}
+{const base=gunBotNadeNow;gunBotNadeNow=function(k,x,y,z){const n=GRN.length;base(k,x,y,z);if(k=='nade_flash'&&GRN.length>n){GRN[GRN.length-1].tm=sideNow();if(sideNow())lg('Team mate: Flash out, look away!')}}}
 {const base=gunBotTick;gunBotTick=function(){base();if(rd.st!='fight')return;
  for(const g of GRN)if(g.k=='nade_flash'&&g.tm===sideNow()&&NADES[g.k].fuse-g.l<18&&Math.hypot(g.p[0]-N.p[0],g.p[2]-N.p[2])<30){BT.yaw=Math.atan2(g.p[0]-N.p[0],g.p[2]-N.p[2]);N.rot=BT.yaw+Math.PI;break}}}
 {const base=gunVis;gunVis=function(e,p){if(BG.vt!==undefined&&tk>=BG.vt&&tk-BG.vt<2)return BG.vc;BG.vt=tk;return BG.vc=base(e,p)}}
