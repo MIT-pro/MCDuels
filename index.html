@@ -2592,11 +2592,12 @@ function gunBotTick(){
   if(age>5&&age<40&&bl&&bl.t<d&&gunPen(eb,D1,d,GUNS[BG.k])>.25){tp=hp.map(c=>c+(Math.random()-.5)*.6);spray=true}}
  const ox=eb[0]-P.p[0],oz=eb[2]-P.p[2],sneak=!!tp&&!spray&&(-Math.sin(yaw)*ox-Math.cos(yaw)*oz)/(Math.hypot(ox,oz)||1)<.25;if(sneak&&tp.i==6)tp=null;
  if(tp&&!spray){BG.trk={p:P.p.slice(),v:[P.p[0]-P.pp[0],0,P.p[2]-P.pp[2]],t:tk};if(BG.ls===tk-1)BG.quick=age<100||!!(TA&&TA.st=='hold')}
- const blind=tk<BG.blind;if(!tp&&hp&&!blind){BT.yaw=Math.atan2(eb[0]-hp[0],eb[2]-hp[2]);BT.pit=Math.atan2(hp[1]-eb[1],Math.hypot(hp[0]-eb[0],hp[2]-eb[2]))}else if(tp&&!blind&&(spray||BG.quick||tk-BG.ls>4)&&(sneak||spray||tp.i>0)){BT.yaw=Math.atan2(eb[0]-tp[0],eb[2]-tp[2]);BT.pit=Math.atan2(tp[1]-eb[1],Math.hypot(tp[0]-eb[0],tp[2]-eb[2]))}else if(blind)BT.yaw+=(Math.random()-.5)*.25;else{BT.yaw+=dw*Math.min(1,aimK*1.8)+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,wp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
+ const blind=tk<BG.blind;if(!tp&&hp&&!blind){BT.yaw=Math.atan2(eb[0]-hp[0],eb[2]-hp[2]);BT.pit=Math.atan2(hp[1]-eb[1],Math.hypot(hp[0]-eb[0],hp[2]-eb[2]))}else if(tp&&!blind&&(spray||BG.quick||tk-BG.ls>2)){BT.yaw=Math.atan2(eb[0]-tp[0],eb[2]-tp[2]);BT.pit=Math.atan2(tp[1]-eb[1],Math.hypot(tp[0]-eb[0],tp[2]-eb[2]))}else if(blind)BT.yaw+=(Math.random()-.5)*.25;else{let sw=dw,sp=wp;if(tp){const a=Math.atan2(eb[0]-tp[0],eb[2]-tp[2])-BT.yaw;sw=Math.atan2(Math.sin(a),Math.cos(a));sp=Math.atan2(tp[1]-eb[1],Math.hypot(tp[0]-eb[0],tp[2]-eb[2]))}BT.yaw+=sw*Math.min(1,aimK*1.8)+(Math.random()-.5)*noise;BT.pit+=(Math.max(-1.45,Math.min(1.45,sp))-BT.pit)*aimK+(Math.random()-.5)*noise*.5}
  // weapon by range: Desert Eagle close, AK in the middle, Barrett far
- const dW=(TA&&TA.st!='engage')?(TA.kp?Math.hypot(TA.kp[0]-N.p[0],TA.kp[2]-N.p[2]):24):dist;const L=roleGun(BG);let want=BG.a[L]<=0&&dist<20&&BG.a.g_desert_eagle>0?'g_desert_eagle':L;
+ const dW=(TA&&TA.st!='engage')?(TA.kp?Math.hypot(TA.kp[0]-N.p[0],TA.kp[2]-N.p[2]):24):dist;const L=roleGun(BG),SD='g_desert_eagle',hot=!!tp||tk-(BG.seenT??-999)<40||(BT.hurt>0&&tk-BT.hurt<40)||dist<6;
+ let want=hot?BG.k:L;if(hot&&BG.a[BG.k]<=0){const o=BG.k===SD?L:SD;if(BG.a[o]>0)want=o}
  if(BG.sw>0)BG.sw--;
- if(want!==BG.k&&BG.sw<=0&&BG.rl<=0&&(BG.a[want]>0||want==L)){BG.k=want;BG.sw=GUNS[want].dr;BG.cd=Math.max(BG.cd,tk+BG.sw);BG.burst=0}
+ if(want!==BG.k&&BG.sw<=0&&(BG.rl<=0||hot)){BG.k=want;BG.rl=0;BG.sw=GUNS[want].dr;BG.cd=tk+BG.sw;BG.burst=0}
  BT.k=BG.k;const k=BG.k,g=GUNS[k];
  if(BG.rl&&tk>=BG.rl){BG.rl=0;BG.a[BG.rk]=GUNS[BG.rk].mag}
  if(BG.a[k]<=0&&BG.rl<=0&&BG.sw<=0){BG.rk=k;BG.rl=tk+Math.round(g.rl*[1.5,1.2,1.2,1.2,1,.9][gd]);BG.cd=BG.rl;gunBotSnd('gr_'+k,N.p)}
@@ -2605,7 +2606,7 @@ function gunBotTick(){
  if(!los||spray)BG.ls=tk;
  // movement: hold the weapon's range, strafe, stay inside the arena
  let fwd=0,str=0,jump=0,spr=0;const lo=(k=='g_barrett_m82'?34:k!='g_desert_eagle'?13:5)+(BG.fr||0),hi=(k=='g_barrett_m82'?60:k!='g_desert_eagle'?22:10)+(BG.fr||0);
- const tac=!!(TA&&TA.st!='engage'),seek=!tac&&!los&&tk-BG.ls>react+8;
+ const tac=!!(TA&&TA.st!='engage'),seek=!tac&&!los&&tk-(BG.seenT??-999)>react+8;
  if(seek){fwd=1;spr=dist>18?1:0}else if(!tac&&dist>hi){fwd=1;spr=dist>hi+8?1:0}else if(!tac&&dist<lo)fwd=-1;if(GB.pa&&GB.holdFire&&fwd>0)fwd=0;
  if(--BG.sdT<=0){BG.sd=Math.random()<.5?-1:1;BG.sdT=5+(Math.random()*11|0);BG.cr=los&&Math.random()<.35?1:0}
  str=BG.sd*(k=='g_barrett_m82'&&!seek?.4:seek?.5:1)*(BG.rl>0||BG.sw>0?.6:1);if(tac)str=TA.jig?BG.sd*.6:0;
@@ -2624,9 +2625,11 @@ function gunBotTick(){
  // grenades: HE to flush you out, flash before it pushes, smoke to break a long sight line when hurt
  const NP=(TA&&TA.st!='engage')?TA.kp:[P.p[0],P.p[1],P.p[2]],nd2=NP?Math.hypot(NP[0]-N.p[0],NP[2]-N.p[2]):0;   // grenades go where the bot thinks you are
  if(!blind&&BG.rl<=0&&BG.sw<=0&&tk>=BG.nc){const sk=[0,.3,.6,.6,.9,1][gd]||.6;
-  if(NP&&tk>(GB.ft||0)&&GBS.know.p&&tk-GBS.know.t<160&&BG.nd.he&&!los&&nd2>5&&nd2<30&&tk-BG.ls>20&&Math.random()<.3*sk){BG.nd.he--;BG.nc=tk+50;gunBotNade('nade_he',NP[0],NP[1],NP[2])}
-  else if(NP&&tk>(GB.ft||0)&&GBS.know.p&&tk-GBS.know.t<160&&BG.nd.fl&&!los&&nd2>8&&nd2<30&&tk-BG.ls>20&&Math.random()<.2*sk){BG.nd.fl--;BG.nc=tk+50;gunBotNade('nade_flash',NP[0],NP[1]+.5,NP[2])}
+  if(NP&&tk>(GB.ft||0)&&GBS.know.p&&tk-GBS.know.t<160&&BG.nd.he&&!los&&nd2>5&&nd2<30&&tk-(BG.seenT??-999)>20&&Math.random()<.3*sk){BG.nd.he--;BG.nc=tk+50;gunBotNade('nade_he',NP[0],NP[1],NP[2])}
+  else if(NP&&tk>(GB.ft||0)&&GBS.know.p&&tk-GBS.know.t<160&&BG.nd.fl&&!los&&nd2>8&&nd2<30&&tk-(BG.seenT??-999)>20&&Math.random()<.2*sk){BG.nd.fl--;BG.nc=tk+50;gunBotNade('nade_flash',NP[0],NP[1]+.5,NP[2])}
   else if(BG.nd.sm&&los&&dist>20&&tk-BT.hurt<30&&Math.random()<.08*sk){BG.nd.sm--;BG.nc=tk+50;gunBotNade('nade_smoke',N.p[0]+(P.p[0]-N.p[0])*.18,N.p[1],N.p[2]+(P.p[2]-N.p[2])*.18)}}
+ // an enemy showed up while a grenade was being readied: put it back and shoot
+ if(tp&&!spray&&BG.np&&BG.np.k!=='nade_smoke'){const q={nade_he:'he',nade_flash:'fl'}[BG.np.k];if(q)BG.nd[q]++;BG.np=null}
  // shooting
  const tol=Math.atan(.75/Math.max(4,vd))*(k=='g_barrett_m82'?.55:1.1);
  if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&(spray||tk-BG.ls>(BG.quick?1:Math.max(react,0)+7))&&err<tol&&!blind){
@@ -3330,20 +3333,21 @@ function gbRoles(us,R,Z){if(us.length<2)return;const len=r=>r.reduce((a,z,i)=>i?
  const set=(bg,role,r,f,o)=>{const z=pt(r,f),ta=bg.ta;ta.role=role;ta.delay=0;ta.li=0;ta.legs=[{t:'go',z},Object.assign({t:'hold',z,tow:nx(r,z)},o),{t:'exec',z:GBS.foeZ}];for(const g of GBS.groups)g.us=g.us.filter(t=>t!==ta)};
  set(us[us.length-1],'sniper',long,.55,{wait:400});
  const n=us.length>=4?2:us.length>=3?1:0;for(let i=0;i<n;i++)set(us[us.length-2-i],'ambush',R[i%R.length],.5,{hide:1,wait:500})}
+function gbTo(p){const n=gunNavNode(p[0],p[1],p[2]);return n>=0?gbGo(n):null}
 function gbT(eb){const ta=BG.ta;if(!ta||ta.dead||!GBS.Z||GBS.nav!==NAV)return null;
  const vx=P.p[0]-eb[0],vy=P.p[1]+1-eb[1],vz=P.p[2]-eb[2],vd=Math.hypot(vx,vy,vz)||1,me=N.p,K=GBS.know;let vis=0;
  if(vd<80&&losRay(eb,[vx/vd,vy/vd,vz/vd],vd)>=0&&!gunSmoke(eb,[P.p[0],P.p[1]+1,P.p[2]])){const a=Math.atan2(-vx,-vz)-BT.yaw,ang=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));vis=vd<4||ang<1.05?1:0}
- if(vis){K.p=[P.p[0],P.p[1],P.p[2]];K.t=tk;K.src='seen';K.by=ta.id;if(!GBS.contact)GBS.contact=tk;return{st:'engage',kp:K.p,step:null,aim:null,walk:0}}
+ if(vis){if(!(K.src=='seen'&&tk-K.t<20))K.s=tk;K.p=[P.p[0],P.p[1],P.p[2]];K.t=tk;K.src='seen';K.by=ta.id;if(!GBS.contact)GBS.contact=tk;return{st:'engage',kp:K.p,step:null,aim:null,walk:0}}
  GBS.seen[gbZoneAt(me)]=tk;
  if(BT.hurt>0&&tk-BT.hurt<40){if(ta.hu!==BT.hurt){ta.hu=BT.hurt;K.p=[P.p[0],P.p[1],P.p[2]];K.t=tk;K.src='shot';K.by=ta.id;GBS.contact=GBS.contact||tk}
-  const w=vd>7?gbGo(GBS.Z[gbZoneAt(P.p)].anchor):null;return{st:'chase',step:w,aim:[P.p[0],P.p[1]+1.4,P.p[2]],walk:1,kp:K.p,jig:1}}
- if(tk-(GBS.planAt||0)>300+(ta.id%6)*25&&!(K.p&&tk-K.t<60)){const zp=gbZoneAt(P.p);let w=zp==gbZoneAt(me)||vd<14?null:gbGo(GBS.Z[zp].anchor);if(!w)w=[P.p[0],P.p[2],P.p[1]];
+  const w=vd>7?gbTo(P.p):null;return{st:'chase',step:w,aim:[P.p[0],P.p[1]+1.4,P.p[2]],walk:1,kp:K.p,jig:1}}
+ if(tk-(GBS.planAt||0)>300+(ta.id%6)*25&&!(K.p&&tk-K.t<60)){let w=gbTo(P.p);if(!w)w=[P.p[0],P.p[2],P.p[1]];
   const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return{st:'chase',step:w,aim:[me[0]+ux/l*8,eb[1]-.15,me[2]+uz/l*8],walk:0,kp:[P.p[0],P.p[1],P.p[2]]}}
- const hasK=K.p&&tk-K.t<GBMEM&&(K.by===ta.id||tk>=K.t+8),dk=hasK?Math.hypot(K.p[0]-me[0],K.p[2]-me[2]):1e9;
+ const hasK=K.p&&tk-K.t<GBMEM&&(K.by===ta.id||tk>=(K.s??K.t)+8),dk=hasK?Math.hypot(K.p[0]-me[0],K.p[2]-me[2]):1e9;
  if(ta.role=='lurk'&&!ta.go&&(GBS.contact||hasK)){ta.go=1;ta.goT=tk+50}
  const ahead=(w,r)=>{const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return[me[0]+ux/l*r,eb[1]-.15,me[2]+uz/l*r]};
  // team info: everyone but the anchors (unless it is close) and a lurker that is still waiting goes for the last known spot
- if(hasK&&((ta.role!='anchor'&&ta.role!='ambush')||dk<(K.src=='seen'?30:22))&&!(ta.role=='lurk'&&!ta.go)){let w=null;if(dk>=7)w=gbGo(GBS.Z[gbZoneAt(K.p)].anchor);if(!w)w=[K.p[0],K.p[2],K.p[1]];
+ if(hasK&&((ta.role!='anchor'&&ta.role!='ambush')||dk<(K.src=='seen'?45:22))&&!(ta.role=='lurk'&&!ta.go)){let w=gbTo(K.p);if(!w)w=[K.p[0],K.p[2],K.p[1]];
   return{st:'chase',step:w,aim:dk<30?[K.p[0],K.p[1]+1.4,K.p[2]]:ahead(w,8),walk:dk<24?1:0,kp:K.p}}
  if(tk<ta.t0+ta.delay)return{st:'hold',step:null,aim:null,walk:1,kp:hasK?K.p:null};
  for(;;){if(ta.li>=ta.legs.length){let bz=-1,bs=-1e9;const Z=GBS.Z,fz=Z[GBS.foeZ];for(let i=0;i<Z.length;i++){const s=Math.min(tk-(GBS.seen[i]||-900),900)*.01-Math.hypot(Z[i].c[0]-me[0],Z[i].c[1]-me[2])*.04-Math.hypot(Z[i].c[0]-fz.c[0],Z[i].c[1]-fz.c[1])*.05+Math.random()*2;if(s>bs&&Math.hypot(Z[i].c[0]-me[0],Z[i].c[1]-me[2])>8){bs=s;bz=i}}
@@ -5139,6 +5143,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     const plans = ['Split up: A and B.', 'Camp A, the rest hold B.', 'Camp B, the rest hold A.'].filter((p) => p != lastPlan);
     lastPlan = plans[Math.random() * plans.length | 0];
     split(lastPlan[0] == 'S' ? ['A', 'B'] : [lastPlan[5], lastPlan[5] == 'A' ? 'B' : 'A']);
+    for (const b of L) if (b.BG.ord) b.BG.ord.auto = 1;
     say('Plan: ' + lastPlan, 'callouts_stackup');
   }
   const _gbT = gbT;
@@ -5147,6 +5152,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (!o || !r) return r;
     if (o.until == null) o.until = tk + o.dur;
     if (tk >= o.until) { BG.ord = null; return r; }
+    if (o.auto && r.st == 'chase' && GBS.know.src == 'seen' && tk - GBS.know.t < GBMEM) return r;
     if (r.st == 'engage' && MOD.hold) return Object.assign({}, r, { step: null });
     if (r.st == 'engage' || (BT.hurt > 0 && tk - BT.hurt < 40)) return r; // fight back first
     const me = N.p, q = GB.me, follow = o.type == 'follow';
@@ -5195,7 +5201,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     const c0 = GB.cur;
     if (c0 && GSP) {
       const team = GB.bots.filter((b) => !b.dead && !!b.ally === !!c0.ally);
-      if (team.length >= 3 && team[team.length - 1] === c0) {
+      if (team.length >= 3 && team[team.length - 1] === c0 && !(r.st == 'chase' && GBS.know.src == 'seen' && tk - GBS.know.t < GBMEM)) {
         if (!(tk < BG.gt)) {
           BG.gt = tk + 40;
           const o = team.slice(0, -1), mid = [0, 1, 2].map((i) => o.reduce((a, b) => a + b.N.p[i], 0) / o.length);
@@ -5330,16 +5336,6 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       say(lab == 'mid' ? 'Enemy in mid!' : 'Enemy at ' + lab + '!', 'callouts_coverme');
       return;
     }
-    if (tk % 20) return;
-    for (const b of aliveAllies()) {
-      const lab = zoneLabel(gbZoneAt(b.N.p)), f = along(b.N.p[0], b.N.p[2]);
-      if (lab == 'mid' ? f < 0.38 || f > 0.72 : f < 0.6) continue;
-      if (tk - K.t > 80) regions.dwell[lab] += 20; // nothing seen for a while: it is being checked
-      if (regions.dwell[lab] >= 200 && !regions.said[lab]) {
-        regions.said[lab] = 1;
-        say(lab == 'mid' ? 'Mid clear.' : lab + ' clear.', 'callouts_rogerthat');
-      }
-    }
   }
 
   // more ways to play a round: fake one lane and go through the other, a slow push, and defenders that rotate
@@ -5450,15 +5446,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       if (w.n == 2 && brain) { brain.esc = 34; brain.sd = -brain.sd; }
       if (w.n >= 4) {
         w.n = 0;
-        // the cell in front of it cannot be walked: take it out of the grid and calculate again
-        const cx = Math.floor(b.N.p[0] + Math.sin(b.N.rot) * 0.9) + NAV.off;
-        const cz = Math.floor(b.N.p[2] + Math.cos(b.N.rot) * 0.9) + NAV.off;
-        if (cx >= 0 && cz >= 0 && cx < NAV.W && cz < NAV.W) {
-          const L = NAV.ys[cx * NAV.W + cz];
-          if (L && L.length) NAV.ys[cx * NAV.W + cz] = L.filter((y) => Math.abs(y - b.N.p[1]) > 1.6);
-        }
-        if (GBS.fc && GBS.fc.clear) GBS.fc.clear();
-        GNV.goal = -1;
+        if (b.BG) b.BG.exact = tk + 200; // follow the exact path instead of the shortcut table for a while
         const tac = b.BG && b.BG.ta;
         if (tac && tac.legs && tac.li < tac.legs.length - 1) { tac.li++; tac.hold = null; tac.arr = 0; } // give up on a leg that ends in a wall
       }
@@ -5479,7 +5467,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       const r = _inner.apply(this, arguments);
       let dy = wrap(BT.yaw - y0);
       // looking around while holding a spot: sweep left and right
-      const idle = BG.ta && BG.ta.legs && BG.ta.legs[BG.ta.li] && BG.ta.legs[BG.ta.li].t == 'hold' && tk - (BG.lastSeen || -999) > 40;
+      const idle = BG.ta && BG.ta.legs && BG.ta.legs[BG.ta.li] && BG.ta.legs[BG.ta.li].t == 'hold' && tk - (BG.seenT ?? -999) > 40;
       if (idle) dy += Math.sin((tk + (b ? b.id : 0) * 17) / 22) * 0.06;
       if (Math.abs(dy) > MAX_TURN) dy = Math.sign(dy) * MAX_TURN;
       BT.yaw = y0 + dy;
@@ -5819,7 +5807,8 @@ const sideNow=()=>!!(GB.cur&&GB.cur.BG===BG&&GB.cur.ally);
 {const base=gunBotNadeNow;gunBotNadeNow=function(k,x,y,z){const n=GRN.length;base(k,x,y,z);if(k=='nade_flash'&&GRN.length>n){GRN[GRN.length-1].tm=sideNow();if(sideNow())lg('Team mate: Flash out, look away!')}}}
 {const base=gunBotTick;gunBotTick=function(){base();if(rd.st!='fight')return;
  for(const g of GRN)if(g.k=='nade_flash'&&g.tm===sideNow()&&NADES[g.k].fuse-g.l<18&&Math.hypot(g.p[0]-N.p[0],g.p[2]-N.p[2])<30){BT.yaw=Math.atan2(g.p[0]-N.p[0],g.p[2]-N.p[2]);N.rot=BT.yaw+Math.PI;break}}}
-{const base=gunVis;gunVis=function(e,p){if(BG.vt!==undefined&&tk>=BG.vt&&tk-BG.vt<2)return BG.vc;BG.vt=tk;return BG.vc=base(e,p)}}
+// sight results are remembered for one tick, separately for every point looked at
+{const base=gunVis;gunVis=function(e,p){if(BG.vt!==tk){BG.vt=tk;BG.vm=new Map()}const k=e[0]+','+e[1]+','+e[2]+','+p[0]+','+p[1]+','+p[2];let v=BG.vm.get(k);if(v===undefined){v=base(e,p);BG.vm.set(k,v)}return v}}
 // voxel-by-voxel ray: far fewer block lookups than sampling every 0.2
 losRay=function(o,d,t){if(t<0)return t;const c=[0,1,2].map(i=>Math.floor(o[i])),st=d.map(v=>v>0?1:-1),dl=d.map(v=>v?Math.abs(1/v):1/0),m=[0,1,2].map(i=>d[i]?(d[i]>0?c[i]+1-o[i]:o[i]-c[i])*dl[i]:1/0);
  for(;;){const a=m[0]<m[1]?(m[0]<m[2]?0:2):(m[1]<m[2]?1:2);if(m[a]>t-.2)return t;c[a]+=st[a];m[a]+=dl[a];if(B.has(c[0]+','+c[1]+','+c[2]))return -1}};
@@ -5828,15 +5817,84 @@ var HOP=null;function gbHop(){const d=window.MCD_HOPS&&MCD_HOPS[GMAP||'dust2'],G
  let h=0;const W=NAV.W,at=new Map();for(let i=0;i<d.n&&G.ids.length==d.n;i++){const u=G.ids[i],y=u%NH+NY0,c=(u/NH)|0,cx=(c/W)|0,cz=c%W;let m=0;for(const[dx,dz]of GDIR){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=W||z>=W)continue;for(const q of NAV.ys[x*W+z]||[])if(q>=y-3&&q<=y+1&&navGo(cx-NAV.off,cz-NAV.off,y,dx,dz,q,0)&&m++<15)h=(h*31+G.idx[(x*W+z)*NH+q-NY0]+1)|0}}
  if(h!==d.h){console.warn('path file does not match this map');return null}
  new Response(new Blob([Uint8Array.from(atob(d.t),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(b=>G.hop={t:new Uint8Array(b),rep:d.reps.map(i=>gbNodeXZ(G.ids[i]))});return null}
-function gbGo(node){const H=gbHop(),G=gbGraph();if(H){const g=gbNodeXZ(node),me=gunNavNode(...N.p);if(me>=0&&Math.hypot(g[0]-N.p[0],g[1]-N.p[2])>7){
+function gbGo(node){const H=gbHop(),G=gbGraph();if(H){const g=gbNodeXZ(node),me=gunNavNode(...N.p);if(me>=0&&Math.hypot(g[0]-N.p[0],g[1]-N.p[2])>12&&!(tk<BG.exact)){
  let j=-1,bd=1e9;H.rep.forEach((r,i)=>{const e=Math.abs(r[0]-g[0])+Math.abs(r[1]-g[1])+4*Math.abs(r[2]-g[2]);if(e<bd){bd=e;j=i}});
  const p=j*G.ids.length+G.idx[me],c=(H.t[p>>1]>>(p&1?4:0))&15;if(c<8){const[x,z,y]=gbNodeXZ(me),[dx,dz]=GDIR[c];let q=null;for(const v of NAV.ys[(x+dx-.5+NAV.off)*NAV.W+z+dz-.5+NAV.off]||[])if(v>=y-3&&v<=y+1&&(q===null||Math.abs(v-y)<Math.abs(q-y)))q=v;
   if(q!==null&&!GBAD.has(navKey(Math.floor(x+dx),Math.floor(z+dz),q))){const k=x*31+z*17+((tk/25)|0)*7+((BG.fl||0)*13);return[x+dx+Math.sin(k)*.28,z+dz+Math.cos(k*1.7)*.28,q]}}}}
  return gbStep(gbField(node))}
 gunNavStep=function(){navEnsure();const g=gunNavNode(...P.p);return g<0?null:gbGo(g)};
 // every role throws utility
-{const base=gunBotTick;gunBotTick=function(){base();const ta=BG.ta;if(rd.st!='fight'||!ta||ta.dead||!GBS.Z||GBS.nav!==NAV||BG.np||BG.rl>0||tk<BG.nc||tk-BG.ls<20||Math.random()>.04)return;
+{const base=gunBotTick;gunBotTick=function(){base();const ta=BG.ta;if(rd.st!='fight'||!ta||ta.dead||!GBS.Z||GBS.nav!==NAV||BG.np||BG.rl>0||tk<BG.nc||tk-(BG.seenT??-999)<40||Math.random()>.04)return;
  const K=GBS.know,A=K.p&&tk-K.t<300?[K.p[0],K.p[2],K.p[1]]:gbNodeXZ(GBS.Z[GBS.foeZ].anchor),d=Math.hypot(A[0]-N.p[0],A[1]-N.p[2]);
  if(d>8&&d<34){if(!BG.nd.fl&&!BG.nd.he&&!BG.nd.sm)return;gbExecNade(A,[N.p[0],N.p[1]+1.6,N.p[2]]);BG.nc=tk+90}}}
+// ===== search the whole site: a bot that reaches A or B (or mid on other maps) walks and looks
+// over every part of it, sharing the work with its team, instead of stopping at one spot =====
+{const SW={};
+const team=()=>GB.pa?'a':'e';
+const area=(x,z)=>{const a=GSP.t,b=GSP.c,ux=b.x-a.x,uz=b.z-a.z,s=((x-a.x)*uz-(z-a.z)*ux)/(Math.hypot(ux,uz)||1);return Math.abs(s)<Math.max(8,ARR*.5)*.22?'mid':s>0?'A':'B'};
+const depth=(x,z)=>{const a=GT==1?GSP.c:GSP.t,b=GT==1?GSP.t:GSP.c,ux=b.x-a.x,uz=b.z-a.z;return((x-a.x)*ux+(z-a.z)*uz)/(ux*ux+uz*uz||1)};
+const dust=()=>!GMAP||GMAP=='dust2';
+function site(lab){const id=team()+lab;let S=SW[id];if(S&&S.nav===NAV)return S;
+ const cells=new Map();GBS.Z.forEach(z=>{if(area(z.c[0],z.c[1])!==lab)return;for(const n of z.cells){const[x,zz,y]=gbNodeXZ(n);
+  if(depth(x,zz)<.25||(dust()&&x>=10&&x<15&&zz>=-7&&zz<10))continue;const k=Math.floor(x/6)+','+Math.floor(zz/6)+','+Math.floor(y/3);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push({n,x,z:zz,y})}});
+ const pts=[];for(const L of cells.values()){if(L.length<3)continue;const mx=L.reduce((a,c)=>a+c.x,0)/L.length,mz=L.reduce((a,c)=>a+c.z,0)/L.length;
+  const c=L.reduce((a,b)=>Math.hypot(b.x-mx,b.z-mz)<Math.hypot(a.x-mx,a.z-mz)?b:a);pts.push({n:c.n,x:c.x,y:c.y,z:c.z,done:0,by:null})}
+ return SW[id]={nav:NAV,lab,pts,fin:-1e9,said:0}}
+const again=S=>{S.fin=-1e9;for(const p of S.pts)p.done=0};
+// what the bot sees right now is ticked off for the whole team; it turns to the nearest corner not checked yet
+function look(eb,ta){if((tk+ta.id)%5)return;const me=N.p,t=team(),yw=BT.yaw;BG.skLook=null;let bd=24;
+ for(const id in SW){if(id[0]!==t)continue;const S=SW[id];if(S.nav!==NAV)continue;const mine=BG.sk&&BG.sk.S===S;
+  for(const p of S.pts){if(p.done)continue;const dx=p.x-eb[0],dy=p.y+1.2-eb[1],dz=p.z-eb[2],d=Math.hypot(dx,dy,dz);if(d>24)continue;
+   if(Math.hypot(p.x-me[0],p.z-me[2])<2.5&&Math.abs(p.y-me[1])<2.5){p.done=tk;continue}
+   if(losRay(eb,[dx/d,dy/d,dz/d],d)<0||gunSmoke(eb,[p.x,p.y+1.2,p.z]))continue;const a=Math.atan2(-dx,-dz)-yw;
+   if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<1)p.done=tk;else if(mine&&d<bd){bd=d;BG.skLook=p}}}}
+const taken=q=>q.by&&q.by!==BG&&q.by.sk&&q.by.sk.p===q&&tk-q.by.skT<10&&!(q.by.ta&&q.by.ta.dead);
+function sweep(eb,r,ta){const me=N.p,K=GBS.know;look(eb,ta);
+ const fresh=K.p&&(K.src=='seen'||K.src=='shot'||K.src=='trade')&&tk-K.t<GBMEM,kl=fresh?area(K.p[0],K.p[2]):null;
+ if(fresh&&tk-K.t<2){const S=SW[team()+kl];if(S&&S.fin>0)again(S)}
+ if(r.st=='engage'||(BT.hurt>0&&tk-BT.hurt<60)||tk<ta.bait)return r;
+ const o=GB.pa&&BG.ord;if(o&&(o.type=='follow'||o.dur==1600))return r;   // following you or camping: stay
+ const leg=ta.legs[ta.li];if(leg&&leg.t=='hold'&&(ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')){BG.sk=null;return r}
+ let w=BG.sk;if(w&&w.S!==SW[team()+w.lab])w=BG.sk=null;
+ if(fresh&&tk-K.t<60&&K.src=='seen'){const d=Math.hypot(K.p[0]-me[0],K.p[2]-me[2]);
+  if(w&&kl!==w.lab){BG.sk=null;return r}          // called somewhere else: go there
+  if(r.st=='chase'&&d>8)return r}                 // get to the called spot first
+ if(!w){const cur=area(me[0],me[2]);if(cur=='mid'&&dust())return r;let goal=cur,gp=null;
+  if(o&&(o.name=='A'||o.name=='B'||o.name=='mid')){goal=o.name;if(o.dest!=null)gp=gbNodeXZ(o.dest)}
+  else if(r.st=='chase'&&r.kp){goal=area(r.kp[0],r.kp[2]);gp=[r.kp[0],r.kp[2]]}
+  else if(leg&&GBS.Z[leg.z]){const c=GBS.Z[leg.z].c;goal=area(c[0],c[1]);gp=leg.dest!=null?gbNodeXZ(leg.dest):c}
+  if(goal!==cur)return r;
+  if(!(gp&&Math.hypot(gp[0]-me[0],gp[1]-me[2])<10)&&depth(me[0],me[2])<.55)return r;   // not there yet
+  const S=site(cur);if(!S.pts.length||tk-S.fin<600)return r;if(S.fin>0)again(S);
+  w=BG.sk={S,lab:cur,p:null,t:tk,chk:tk,mx:me[0],mz:me[2]}}
+ const S=w.S;let p=w.p;
+ if(tk-(BG.skT??-99)>3){w.chk=tk;w.mx=me[0];w.mz=me[2];w.t=tk}   // came back from a fight
+ BG.skT=tk;
+ if(p&&!p.done){
+  if(Math.hypot(p.x-me[0],p.z-me[2])<2.2&&Math.abs(p.y-me[1])<2.5)p.done=tk;
+  else if(tk-w.chk>=40){if(Math.hypot(me[0]-w.mx,me[2]-w.mz)<2)p.done=tk;w.chk=tk;w.mx=me[0];w.mz=me[2]}   // cannot get there
+  if(tk-w.t>300)p.done=tk}
+ let st=null;
+ for(let tries=0;tries<3&&!st;tries++){
+  if(!p||p.done){const near=S.pts.filter(q=>!q.done&&taken(q));let best=null,bs=1e9;for(const q of S.pts){if(q.done)continue;const c=Math.hypot(q.x-me[0],q.z-me[2])+4*Math.abs(q.y-me[1])+(taken(q)?30:0)+near.reduce((a,o)=>a+Math.max(0,14-Math.hypot(q.x-o.x,q.z-o.z)),0);if(c<bs){bs=c;best=q}}
+   if(!best){S.fin=tk;BG.sk=null;if(GB.pa&&tk-S.said>600){S.said=tk;lg('Team mate: '+(S.lab=='mid'?'Mid':S.lab)+' is clear!');mcgSay('callouts_rogerthat',1)}
+     if(leg&&leg.t=='hold'){ta.li++;ta.hold=null;ta.arr=0}return r}
+   p=w.p=best;best.by=BG;w.t=w.chk=tk;w.mx=me[0];w.mz=me[2]}
+  st=gbStep(gbField(p.n));if(!st)p.done=tk}
+ if(!st)return r;
+ const q=BG.skLook;let aim;
+ if(q&&!q.done)aim=[q.x,q.y+1.3,q.z];
+ else{const a=Math.atan2(st[1]-me[2],st[0]-me[0])+Math.sin(tk*.11+ta.id*2)*1.1;aim=[me[0]+Math.cos(a)*10,eb[1]-.15,me[2]+Math.sin(a)*10]}
+ return{st:'route',step:st,aim,walk:0,kp:fresh?K.p:null}}
+// a bot that has a place to go but has not got anywhere for 4 s takes the exact path, then skips that goal
+function unjam(r,ta){const me=N.p;if(!r.step||r.st=='engage'){BG.jt=null;return r}
+ if(BG.jt==null||tk-BG.jl>3){BG.jt=tk;BG.jx=me[0];BG.jz=me[2];BG.jn=0}BG.jl=tk;
+ if(tk-BG.jt>=80){if(Math.hypot(me[0]-BG.jx,me[2]-BG.jz)<3){BG.exact=tk+200;BG.esc=12;BG.sd=-BG.sd;
+    if(++BG.jn>=2){BG.jn=0;if(BG.sk&&BG.sk.p)BG.sk.p.done=tk;else if(ta.li<ta.legs.length){ta.li++;ta.hold=null;ta.arr=0}}}
+   else BG.jn=0;BG.jt=tk;BG.jx=me[0];BG.jz=me[2]}
+ return r}
+{const base=gbT;gbT=function(eb){const r=base(eb),ta=BG.ta;if(!r||!ta||ta.dead||!GBS.Z||GBS.nav!==NAV||!GSP)return r;return unjam(sweep(eb,r,ta),ta)}}
+{const base=resetRound;resetRound=function(f){for(const k in SW)delete SW[k];return base(f)}}
+window.MCD_SWEEP=SW}
 </script>
 </body></html>
