@@ -2506,6 +2506,14 @@ async function gunSndLoad(k){if(GN.sl[k]||!AC)return;GN.sl[k]=1;const d=GSND[k];
 function gsnd(n){if(CS[n]&&CS[n].length)snd(n);else snd(n[1]=='f'?'gunfire':'unequip')}
 var GRC=.45;   // how strong the screen recoil of the guns is (1 = the old strength)
 var GBPEN=.6;
+// held-trigger spread, the same for you and the bots. Per gun: [spread one shot adds, seconds to recover, extra per shot after the third]
+// The first two are CS2's figures where it has the gun (thousandths of a radian), the rest and the third are estimates
+var BLOOM={g_ak47:[7.8,.37,4.5],g_m4a1:[7,.34,3.5],g_fn_scar:[8,.4,4],g_springfield_m1a:[14,.5,5],g_heckler_and_koch_mp5:[2.2,.44,2.5],g_thompson_submachine_gun:[3,.45,3.5],g_winchester_model_70:[0,.5,0],g_barrett_m82:[18.6,.54,8],g_remington_870:[0,.5,0],g_spas_12:[0,.5,0],g_aa12:[4,.4,2],g_m1911:[20,.6,5],g_desert_eagle:[72,.81,8],g_colt_python:[50,.8,6],g_smith_and_wesson_model_29:[60,.81,7],g_minigun:[2,.4,1.2],g_m249:[4,.45,2.5]};
+var SPREAD={g_ak47:[7,182],g_m4a1:[5.5,143],g_fn_scar:[6,160],g_springfield_m1a:[4,170],g_heckler_and_koch_mp5:[10.6,41],g_thompson_submachine_gun:[13,55],g_winchester_model_70:[2.2,178],g_barrett_m82:[2.2,178],g_remington_870:[40,60],g_spas_12:[40,60],g_aa12:[45,65],g_m1911:[7,50],g_desert_eagle:[6.2,54],g_colt_python:[6,54],g_smith_and_wesson_model_29:[7,56],g_minigun:[20,80],g_m249:[9,170]};
+// extra spread for this shot; st remembers the shooter's last shots, rate is the gun's ticks between shots
+function bloomShot(st,k,rate){const[add,rec,climb]=BLOOM[k]||[7,.4,3],gap=tk-(st.t??-999);
+ if(st.k!==k||gap<0||gap>rate+rec*20){st.h=0;st.n=0}else{st.h*=Math.pow(10,-gap/20/rec);if(gap>rate+3)st.n=Math.floor(st.n/2)}
+ st.k=k;st.t=tk;const out=Math.min(60,st.h+climb*Math.max(0,st.n-2));st.h+=add;st.n++;return out}
 function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1;if(GN.rl&&tk>=GN.rl){GN.a[GN.rk]=GUNS[GN.rk].mag;GN.rl=0}if(GN.rl>tk){if(!g.au&&GN.rk==k)GN.qk=k;return 1}if(tk<GN.cd)return 1;gunSndLoad(k);
  if(GN.a[k]<=0){GN.rl=tk+g.rl;GN.rk=k;GN.cd=GN.rl;gsnd('gr_'+k);lg('Reloading the '+g.n);return 1}
  GN.a[k]--;GN.cd=tk+g.rate;{const pw=g.dmg*(g.pel?4:1);let rc=.008+pw*.003;
@@ -2514,7 +2522,8 @@ function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1
   if(g.rch){yaw+=(Math.sin(n*1.3+GN.sw0)*.7+(Math.random()-.5)*.7)*g.rch*Math.min(1,.3+n*.12)*GRC;if(n==0)GN.sw0=Math.random()*6.28}}gsnd('gf_'+k);psw=1;
  const at=(D,q)=>[eye[0]+D[0]*q,eye[1]+D[1]*q,eye[2]+D[2]*q];gunP(at(L,.9),[1,.8,.3],5,.05,.03);
  const n=g.pel||1,rng=n>1?35:120;let tot=0,head=0,d0=rng,zb2=null;
- for(let i=0;i<n;i++){const sp=(g.spr||0)*(GN.ads?.35:1)+(GN.ads?0:.006);let D=L.map(x=>x+(Math.random()-.5)*2*sp);const dl=Math.hypot(...D);D=D.map(x=>x/dl);
+ const hold=bloomShot(GN.bl||(GN.bl={}),k,g.rate)*(GN.ads?.7:1)/1000,still=n>1?(g.spr||0):((SPREAD[k]||[8])[0])/1000;
+ for(let i=0;i<n;i++){const sp=(g.sc&&!GN.ads?(g.spr||0)+.006:still*(GN.ads?.5:1)+(GN.ads?0:.002))+hold;   // unscoped snipers stay wildlet D=L.map(x=>x+(Math.random()-.5)*2*sp);const dl=Math.hypot(...D);D=D.map(x=>x/dl);
   const xs=gbCand(eye,D,rng),t=(window.GB&&(GB.pDead||GB.co))?-1:rayBox(eye,D,N.p,.05,N.hh),tr=gunTrace(eye,D,rng,g,t>=0&&t<=rng?t:-1,xs),pm=tr.m;let ok=t>=0&&t<=rng&&tr.stop>=t&&pm>0,d=ok?t:tr.stop;
   {const bodies=xs.filter(e=>e.m>0&&tr.stop>=e.t).map(e=>({t:e.t,x:e}));if(ok)bodies.push({t,n:1});bodies.sort((a,c)=>a.t-c.t);
    let f=1;for(const bd of bodies.slice(0,5)){if(bd.n){const z=gunZone(N,N.rot,at(D,t));tot+=gunDmg(g,z,'n')*pm*f;if(!zb2||z.m>zb2.m)zb2=z}else{const m0=bd.x.m;bd.x.m=m0*f;gbShot(bd.x,D,at,g);bd.x.m=m0}f*=GBPEN}   // the bullet goes on through a body, 40% weaker after each one
@@ -2641,8 +2650,8 @@ function gunBotTick(){
   let cd=g.rate+(g.au?0:Math.round(Math.random()*(6-skill*5)));
   if(g.au){BG.burst++;if(BG.burst>=3+(Math.random()*4|0)){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
   BG.cd=tk+cd;
-  const[still,run]=SPREAD[k]||[8,120],move=Math.min(1,Math.hypot(N.v[0],N.v[2])/.2),human=([40,32,25,18,13,9][gd]||18)*Math.max(.3,1-(tk-BG.ls)/50);
-  const sp=(still*(1+BG.bs*.35)+run*.2*move+human)/1000,D=D0.map(x=>x+(Math.random()+Math.random()-1)*1.6*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
+  const[still,run]=SPREAD[k]||[8,120],move=Math.min(1,Math.hypot(N.v[0],N.v[2])/.2),human=([20,16,12,9,6,4][gd]||9)*Math.max(.35,1-(tk-BG.ls)/50);
+  const sp=(still+bloomShot(BG.bl||(BG.bl={}),k,g.rate)+run*.2*move+human)/1000,D=D0.map(x=>x+(Math.random()+Math.random()-1)*1.6*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
   (GB.trails=GB.trails||[]).push({f:eb.slice(),d:D.slice(),a:mine,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();
   if(BG.rp)P.p=BG.rp;const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),pm=t>=0&&t<=120?(!bl||bl.t>=t?1:gunPen(eb,D,t,g)):0,ok=pm>0,d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
   gunBotSnd('gf_'+k,N.p);gunP(at(.9),[1,.8,.3],9,.07,.035);gunP(at(1.1),[1,.45,.1],5,.04,.025);gunP(at(d),[1,.7,.3],7,.09,.04);for(let q=2.5;q<d;q+=GB.on?12:4)gunP(at(q),[1,.95,.6],1,.003,.002);
@@ -2656,7 +2665,6 @@ function gunBotTick(){
  N.rot=BT.yaw+Math.PI;BT.sr+=(str-BT.sr)*.2;
  const ix=BT.sr*bk*.98,iz=fwd*.98,il=Math.hypot(ix,iz),ik=il>1?1/il:1,a=(N.og?.1:.02)*(spr?1.3:1)*(DF[gd]?DF[gd].spd:1)*(1+.2*EF.b.sp);
  N.v[0]+=(-sy*iz+cy*ix)*ik*a;N.v[2]+=(-cy*iz-sy*ix)*ik*a;if(jump&&N.og)N.v[1]=.42;BT.spr=spr&&fwd>0?1:0}
-const SPREAD={g_ak47:[7,182],g_m4a1:[5.5,143],g_fn_scar:[6,160],g_springfield_m1a:[4,170],g_heckler_and_koch_mp5:[10.6,41],g_thompson_submachine_gun:[13,55],g_winchester_model_70:[2.2,178],g_barrett_m82:[2.2,178],g_remington_870:[40,60],g_spas_12:[40,60],g_aa12:[45,65],g_m1911:[7,50],g_desert_eagle:[6.2,54],g_colt_python:[6,54],g_smith_and_wesson_model_29:[7,56],g_minigun:[20,80],g_m249:[9,170]};
 const NOWHERE=[1e5,-999,1e5];
 function inView(x,z,d){const a=Math.atan2(-x,-z)-BT.yaw;return d<3||Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<1.05||tk-(BG.seenT??-999)<=8||(BT.hurt>0&&tk-BT.hurt<30)}
 {const core=gunBotTick;gunBotTick=function(){const p=P.p,pp=P.pp,e=[N.p[0]-Math.sin(BT.yaw)*.17,N.p[1]+(N.cr?1.27:1.62),N.p[2]-Math.cos(BT.yaw)*.17],v=gunVis(e,p);
@@ -2664,7 +2672,7 @@ function inView(x,z,d){const a=Math.atan2(-x,-z)-BT.yaw;return d<3||Math.abs(Mat
  if(tk-(BG.run??-99)>2)BG.ls=tk;BG.run=tk;
  if(see){if(!BG.last||tk-BG.lastT>3||Math.hypot(p[0]-BG.last[0],p[2]-BG.last[2])>2.5){BG.ls=tk;BG.quick=0;BG.rv=.85+Math.random()*.5}BG.last=p.slice();BG.lastT=tk}
  if(!see){BG.rp=p;P.p=NOWHERE.slice();P.pp=NOWHERE.slice()}
- try{return core.apply(this,arguments)}finally{P.p=p;P.pp=pp;BG.rp=null}}}
+ try{return core.apply(this,arguments)}catch(err){console.error('bot error',err)}finally{P.p=p;P.pp=pp;BG.rp=null}}}
 {const _b=botAI;botAI=function(){if(gm=='gun'&&!online)return gunBotTick();return _b()}}
 // online: the other player sees and hears your shots
 {const _zr=zRecv;zRecv=function(e){if(e.t!='gs')return _zr(e);if(!GUNS[e.k])return;gunSndLoad(e.k);const c=CS['gf_'+e.k];snd(c&&c.length?'gf_'+e.k:'gunfire',[e.x,e.y,e.z]);gunP([e.x+e.dx*.9,e.y+e.dy*.9,e.z+e.dz*.9],[1,.8,.3],5,.05,.03);for(let q=2.5;q<e.d;q+=3)gunP([e.x+e.dx*q,e.y+e.dy*q,e.z+e.dz*q],[1,.95,.6],1,.003,.002)}}
@@ -5215,7 +5223,8 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       if (d < far - 7 && (o.held = (o.held || 0) + 1) < 100) return wait();
     }
     if (o.nade && !MOD.hold && d > 7 && d < 22 && tk >= BG.nc) { o.nade = 0; gbExecNade([tx, tz, ty], eb); }
-    const w = gbGo(follow ? GB.fn : o.dest) || [tx, tz, ty];
+    const w = gbGo(follow ? GB.fn : o.via != null ? o.via : o.dest) || (follow || d < 6 ? [tx, tz, ty] : null);
+    if (!w) { o.via = null; o.dest = null; return r; }
     return { st: 'route', step: w, aim: look(Math.atan2(w[1] - me[2], w[0] - me[0])), walk: MOD.slow ? 1 : 0 };
   };
   const _look = gbT;
@@ -5908,12 +5917,13 @@ const taken=q=>q.by&&q.by!==BG&&q.by.sk&&q.by.sk.p===q&&tk-q.by.skT<10&&!(q.by.t
 function centre(lab){const S=site(lab);if(S.pts.length){const mx=S.pts.reduce((a,q)=>a+q.x,0)/S.pts.length,mz=S.pts.reduce((a,q)=>a+q.z,0)/S.pts.length,m=S.pts.reduce((a,b)=>Math.hypot(b.x-mx,b.z-mz)<Math.hypot(a.x-mx,a.z-mz)?b:a);return[m.x,m.y,m.z]}
  const z=GBS.Z.find(z=>area(z.c[0],z.c[1])==lab);if(!z)return null;const[x,zz,y]=gbNodeXZ(z.anchor);return[x,y,zz]}
 function coarse(){const K=GBS.know;if(!K.p||K.p===K.coarse||!GSP)return;if(K.p[1]<-500){K.p=null;return}K.p=K.coarse=centre(area(K.p[0],K.p[2]));K.v=[0,0,0]}
-window.MCD_CENTRE=centre;window.MCD_LAB=p=>GSP?area(p[0],p[2]):'';window.MCD_AREA=p=>p&&p[1]>-500&&GBS.Z&&GSP?centre(area(p[0],p[2])):null;
+window.MCD_PATROL=lab=>{BG.sk=null;BG.call={lab,t:tk-200,at:tk,round:VROUND}};window.MCD_CENTRE=centre;window.MCD_LAB=p=>GSP?area(p[0],p[2]):'';window.MCD_AREA=p=>p&&p[1]>-500&&GBS.Z&&GSP?centre(area(p[0],p[2])):null;
 function sweep(eb,r,ta){const me=N.p,K=GBS.know;look(eb,ta);
  const fresh=K.p&&(K.src=='seen'||K.src=='shot'||K.src=='trade')&&tk-K.t<GBMEM,kl=fresh?area(K.p[0],K.p[2]):null;
  if(fresh&&tk-K.t<2){const S=SW[team()+kl];if(S&&S.fin>0)again(S)}
  if(r.st=='engage'||(BT.hurt>0&&tk-BT.hurt<60)||tk<ta.bait)return r;
  const o=GB.pa&&BG.ord;if(o&&(o.type=='follow'||o.dur==1600))return r;   // following you or camping: stay
+ if(o&&o.type=='place'&&!o.auto){BG.call=null;if(BG.sk&&BG.sk.lab!==o.name)BG.sk=null}
  const leg=ta.legs[ta.li];if(leg&&leg.t=='hold'&&(ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')){BG.sk=null;return r}
  let w=BG.sk;if(w&&w.S!==SW[team()+w.lab])w=BG.sk=null;
  if(r.st=='chase'&&fresh&&K.src=='seen'&&!(kl=='mid'&&dust())){if(!BG.call||BG.call.lab!==kl)BG.call={lab:kl,t:K.s??K.t,at:tk,round:VROUND}}
@@ -6009,6 +6019,15 @@ function viaZone(from,to){const D=gap(from,to),L=[];GBS.Z.forEach((z,i)=>{const 
   const z0=ta.legs[0].z;if(!rush&&Z[z0]){const near=[];Z.forEach((z,j)=>{if(gap(z.c,Z[z0].c)<13&&!barred(z.c))near.push(j)});if(near.length){const n=near[Math.random()*near.length|0];for(const l of ta.legs)if(l.z===z0&&l.t!='exec'){l.z=n;delete l.dest}}}
   const T=Z[ta.legs[0].z];if(!T)return;const key=rush?0:split?i%2:i+2;if(shared[key]===undefined)shared[key]=Math.random()<.85?viaZone(S,T.c):null;
   if(shared[key]!=null){ta.legs.unshift({t:'go',z:shared[key]});ta.li=0}})}}
+// ===== never just stand there: a bot that has not moved for 3 s goes and searches a site (its ordered one, else A and B in turn) =====
+{const base=gbT;gbT=function(eb){const r=base(eb),ta=BG.ta;if(!r||!ta||ta.dead||!GBS.Z||GBS.nav!==NAV||!GSP)return r;const me=N.p;
+ if(BG.ix==null||r.st=='engage'||Math.hypot(me[0]-BG.ix,me[2]-BG.iz)>2.5||tk<BG.it||tk-(BG.il??-99)>3){BG.ix=me[0];BG.iz=me[2];BG.it=tk}BG.il=tk;
+ const o=GB.pa&&BG.ord;
+ // standing is right when you told it to (camp, follow, hold) and for snipers and campers holding an angle
+ if((o&&(o.type=='follow'||o.dur==1600||o.name=='mid'))||(GB.pa&&GB.holdFire)||ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')return r;
+ if(tk-BG.it<60)return r;
+ BG.it=tk;BG.exact=tk+200;
+ const lab=o&&(o.name=='A'||o.name=='B')?o.name:(BG.lab2=(BG.lab2||MCD_LAB(me))=='A'?'B':'A');MCD_PATROL(lab);return r}}
 armAll();
 </script>
 </body></html>
