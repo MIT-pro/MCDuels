@@ -1537,7 +1537,7 @@ function frame(t){requestAnimationFrame(frame);const pfS=performance.now();zGlin
  NG.position.set(l(N.pp[0],N.p[0]),l(N.pp[1],N.p[1]),l(N.pp[2],N.p[2]));NG.scale.y=(N.hh||1.8)/1.8;{const d=Math.atan2(Math.sin(N.rot-(ZS.nr||0)),Math.cos(N.rot-(ZS.nr||0)));ZS.nr=(ZS.nr||0)+d*Math.min(1,dt/45);NG.rotation.y=ZS.nr}{const far=Math.hypot(NG.position.x-cam.position.x,NG.position.z-cam.position.z)>32;if(far!==GLF){GLF=far;if(!GLL){GLL=[];for(const g of[AR,AR2,TB.G1,TB.G2])g.traverse(o=>{if(o.userData.gl)GLL.push(o)})}GLL.forEach(o=>o.visible=!far)}}SH.visible=!!shieldOn&&N.dis<=0;HBX.visible=!!showHB;HBX.position.set(NG.position.x,NG.position.y,NG.position.z);updFx(ptk(dt));updSmash(ptk(dt));updSpr(ptk(dt));botItem();botOff();bsw=Math.max(0,bsw-dt/180);NM.forEach(m=>m.emissive.setHex(N.fl?0x991111:0));
  PRL.concat(WC).forEach(w=>{if(w.q)w.m.position.set(l(w.q[0],w.p[0]),l(w.q[1],w.p[1]),l(w.q[2],w.p[2]))});zProjHB();zEntHB();POT.concat(XPB,XPO).forEach(w=>{if(w.q&&w.m)w.m.position.set(l(w.q[0],w.p[0]),l(w.q[1],w.p[1]),l(w.q[2],w.p[2]))});ARW.forEach(w=>{if(w.ent)arrowAttach(w,l)});ARW.forEach(w=>{if(w.q&&!w.st)w.m.position.set(l(w.q[0],w.p[0]),l(w.q[1],w.p[1]),l(w.q[2],w.p[2]))});
  zFrame(dt,t);zJit(t);tagFrame();dropsFrame(t);cartsFrame();hand();shdUpd(dt);zCharge2(dt);shdOpp(dt);plFrame(dt);shdPly(dt);if(invOpen)cdDom();{const yy=Math.round((1-meter())*110*zhs()/120);HP.rt=yy;ly=yy;}
- {const q1=performance.now();R.render(S,cam);shdRender();handRender(dt);pRd=pRd*.9+(performance.now()-q1)*.1}if(t-lh>(perf?50:15)){lh=t;const q2=performance.now();hud();drillHud();pHd=pHd*.9+(performance.now()-q2)*.1}pfN++;pfJ+=performance.now()-pfS;if(rdt>pfW)pfW=rdt;
+ {const q1=performance.now();if(gm=='gun'){if(window.GPL)GPL.visible=false;for(const c of S.children)if(c.userData.base)c.visible=false}R.render(S,cam);shdRender();handRender(dt);pRd=pRd*.9+(performance.now()-q1)*.1}if(t-lh>(perf?50:15)){lh=t;const q2=performance.now();hud();drillHud();pHd=pHd*.9+(performance.now()-q2)*.1}pfN++;pfJ+=performance.now()-pfS;if(rdt>pfW)pfW=rdt;
  if(!showPerf){lpf=t;pfN=pfW=pfJ=0}else if(t-lpf>500){const el=t-lpf;lpf=t;let gw='';try{const gl=R.getContext(),bf=new Uint8Array(4),g0=performance.now();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,bf);gw=' | GPU wait '+(performance.now()-g0).toFixed(1)+' ms'}catch(_){}
   $('pf').textContent=(pfN*1000/el).toFixed(0)+' fps avg, worst frame '+pfW.toFixed(0)+' ms | JS '+(pfJ/pfN).toFixed(1)+' ms/frame (tick '+pTk.toFixed(1)+', render '+pRd.toFixed(1)+', hud '+pHd.toFixed(1)+')'+gw+' | HUD '+ui.width+'x'+ui.height+' 3D '+cv.width+'x'+cv.height+' | draw calls '+R.info.render.calls+' | triangles '+R.info.render.triangles;pfN=pfW=pfJ=0}}
 const SK={experience_bottle:18,netherite_spear:0,spear:0,mace:1,netherite_mace:1,wind_charge:2,wind:2,firework_rocket:3,elytra:4,netherite_chestplate:5,netherite_sword:6,sword:6,netherite_axe:7,axe:7,ender_pearl:8,pearl:8,totem_of_undying:9,totem:9,golden_carrot:10,carrot:10,gcarrot:10,cooked_beef:17,netherite_helmet:11,netherite_leggings:12,netherite_boots:13,diamond_sword:23,diamond_axe:24,golden_apple:25,diamond_helmet:19,diamond_chestplate:20,diamond_leggings:21,diamond_boots:22},
@@ -2522,9 +2522,9 @@ function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1
   if(g.rch){yaw+=(Math.sin(n*1.3+GN.sw0)*.7+(Math.random()-.5)*.7)*g.rch*Math.min(1,.3+n*.12)*GRC;if(n==0)GN.sw0=Math.random()*6.28}}gsnd('gf_'+k);psw=1;
  const at=(D,q)=>[eye[0]+D[0]*q,eye[1]+D[1]*q,eye[2]+D[2]*q];gunP(at(L,.9),[1,.8,.3],5,.05,.03);
  const n=g.pel||1,rng=n>1?35:120;let tot=0,head=0,d0=rng,zb2=null;
- const hold=bloomShot(GN.bl||(GN.bl={}),k,g.rate)*(GN.ads?.7:1)/1000,still=n>1?(g.spr||0):((SPREAD[k]||[8])[0])/1000;
- for(let i=0;i<n;i++){const sp=(g.sc&&!GN.ads?(g.spr||0)+.006:still*(GN.ads?.5:1)+(GN.ads?0:.002))+hold;   // unscoped snipers stay wildlet D=L.map(x=>x+(Math.random()-.5)*2*sp);const dl=Math.hypot(...D);D=D.map(x=>x/dl);
-  const xs=gbCand(eye,D,rng),t=(window.GB&&(GB.pDead||GB.co))?-1:rayBox(eye,D,N.p,.05,N.hh),tr=gunTrace(eye,D,rng,g,t>=0&&t<=rng?t:-1,xs),pm=tr.m;let ok=t>=0&&t<=rng&&tr.stop>=t&&pm>0,d=ok?t:tr.stop;
+
+ for(let i=0;i<n;i++){const D=L.slice();
+  const xs=gbCand(eye,D,rng),t=(window.GB&&(GB.pDead||GB.co&&!gbFoe()))?-1:rayBox(eye,D,N.p,.05,N.hh),tr=gunTrace(eye,D,rng,g,t>=0&&t<=rng?t:-1,xs),pm=tr.m;let ok=t>=0&&t<=rng&&tr.stop>=t&&pm>0,d=ok?t:tr.stop;
   {const bodies=xs.filter(e=>e.m>0&&tr.stop>=e.t).map(e=>({t:e.t,x:e}));if(ok)bodies.push({t,n:1});bodies.sort((a,c)=>a.t-c.t);
    let f=1;for(const bd of bodies.slice(0,5)){if(bd.n){const z=gunZone(N,N.rot,at(D,t));tot+=gunDmg(g,z,'n')*pm*f;if(!zb2||z.m>zb2.m)zb2=z}else{const m0=bd.x.m;bd.x.m=m0*f;gbShot(bd.x,D,at,g);bd.x.m=m0}f*=GBPEN}   // the bullet goes on through a body, 40% weaker after each one
    if(bodies.length){d=tr.stop;let j=0;for(const bd of bodies.slice(0,2)){gunBloodSpray(at(D,bd.t+.12),D,Math.max(2,Math.round((4+Math.min(11,g.dmg*1.3*Math.pow(GBPEN,j)))/Math.sqrt(g.pel||1))));j++}}else if(tr.hit&&i<3)gunP(at(D,Math.max(0,d-.05)),[.7,.7,.7],4,.05,.04)}
@@ -2650,8 +2650,8 @@ function gunBotTick(){
   let cd=g.rate+(g.au?0:Math.round(Math.random()*(6-skill*5)));
   if(g.au){BG.burst++;if(BG.burst>=3+(Math.random()*4|0)){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
   BG.cd=tk+cd;
-  const[still,run]=SPREAD[k]||[8,120],move=Math.min(1,Math.hypot(N.v[0],N.v[2])/.2),human=([20,16,12,9,6,4][gd]||9)*Math.max(.35,1-(tk-BG.ls)/50);
-  const sp=(still+bloomShot(BG.bl||(BG.bl={}),k,g.rate)+run*.2*move+human)/1000,D=D0.map(x=>x+(Math.random()+Math.random()-1)*1.6*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
+
+  const D=D0.slice(),dl=Math.hypot(...D)||1;D[0]/=dl;D[1]/=dl;D[2]/=dl;
   (GB.trails=GB.trails||[]).push({f:eb.slice(),d:D.slice(),a:mine,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();
   if(BG.rp)P.p=BG.rp;const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),pm=t>=0&&t<=120?(!bl||bl.t>=t?1:gunPen(eb,D,t,g)):0,ok=pm>0,d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
   gunBotSnd('gf_'+k,N.p);gunP(at(.9),[1,.8,.3],9,.07,.035);gunP(at(1.1),[1,.45,.1],5,.04,.025);gunP(at(d),[1,.7,.3],7,.09,.04);for(let q=2.5;q<d;q+=GB.on?12:4)gunP(at(q),[1,.95,.6],1,.003,.002);
@@ -2796,7 +2796,7 @@ function gunTerrain(on){
   for(let d=0;d<6;d++){const q=D[d];if(!solid(x+q[0],y+q[1],z+q[2])){const am=AMT[t],m=Array.isArray(am)?am[d]:am,qn=gunRect(mats,m,d,x,y,z,x+1,y+1,z+1,x,y,z);reg(k,m,qn,d)}}}
  const g=new T.Group();gunMeshes(mats,g,1);S.add(g);GTR=g;GDYN=new T.Group();S.add(GDYN);
  GSP=XI?{t:XI.t,c:XI.c}:{t:{x:-5.5,y:-5,z:22.5,yaw:0},c:{x:7.5,y:4,z:-34.5,yaw:Math.PI}}}  // t = you (CT spawn, in the pit), c = the bot (TR spawn)
-{const _rr=resetRound;resetRound=function(f){_rr(f);if(gm=='gun'&&GSP&&GTR){const a=((online&&mpRole==2&&!window.gbCoNow())||(!online&&window.GT==2&&!window.GZM))?GSP.c:GSP.t,b=((online&&mpRole==2&&!window.gbCoNow())||(!online&&window.GT==2&&!window.GZM))?GSP.t:GSP.c;P.p=[a.x,a.y,a.z];P.pp=P.p.slice();yaw=a.yaw;N.p=[b.x,b.y,b.z];N.pp=N.p.slice();BT.yaw=b.yaw}}}
+{const _rr=resetRound;resetRound=function(f){_rr(f);if(gm=='gun'&&GSP&&GTR){const a=(window.GT==2&&!(online?gbOnZM():window.GZM))?GSP.c:GSP.t,b=(window.GT==2&&!(online?gbOnZM():window.GZM))?GSP.t:GSP.c;P.p=[a.x,a.y,a.z];P.pp=P.p.slice();yaw=a.yaw;N.p=[b.x,b.y,b.z];N.pp=N.p.slice();BT.yaw=b.yaw}}}
 
 // reload on a key (rebindable): refills the magazine, not while already reloading and not while the gun is being drawn
 function gunReloadKey(){const k=hk(),g=GUNS[k];if(!g||(fight&&rd.st!='fight'))return;if(GN.rl&&tk>=GN.rl){GN.a[GN.rk]=GUNS[GN.rk].mag;GN.rl=0}
@@ -3127,7 +3127,7 @@ function nadeTick(){for(let i=GRN.length-1;i>=0;i--){const g=GRN[i];g.l++;g.v[1]
  for(let i=SMK.length-1;i>=0;i--){const s=SMK[i],age=tk-s.t0;s.r=3.9*Math.min(1,age/14)*(age>s.life-50?Math.max(0,(s.life-age)/50):1);const sc=Math.min(1,age/14);s.g.scale.setScalar(Math.max(.01,sc));s.mt.opacity=.95*(age>s.life-50?Math.max(0,(s.life-age)/50):1);if(age>=s.life){S.remove(s.g);zDisp(s.g);SMK.splice(i,1)}}}
 function nadeBoom(g){const c=g.p.slice();
  if(g.k=='nade_he'){snd('explode',c);gunBoomFx(c,1);gunScorch(c,5.5,72,1.9);if(!g.gh){const im=e=>{const d=Math.hypot(e.p[0]-c[0],e.p[1]+.9-c[1],e.p[2]-c[2]),v=gunHeDmg(d);return v>0?v*expo(e,c):0};let a=im(N);
-   if(a>0&&g.own!='b'&&!(window.GB&&GB.co)){N.inv=0;N.ld=0;const k=Math.min(1,a/14);hit(Math.round(a*GHEN),.6*k,.4*k,[N.p[0]-c[0],0,N.p[2]-c[2]],'Grenade',false)}
+   if(a>0&&g.own!='b'&&!(window.GB&&GB.co&&!gbFoe())){N.inv=0;N.ld=0;const k=Math.min(1,a/14);hit(Math.round(a*GHEN),.6*k,.4*k,[N.p[0]-c[0],0,N.p[2]-c[2]],'Grenade',false)}
    a=im(P);if(a>0){hurtP(Math.round(a*GHEP),'Grenade',null,0);const k=Math.min(1,a/14),u=[P.p[0]-c[0],P.p[1]+.9-c[1],P.p[2]-c[2]],l=Math.hypot(...u)||1;}}}
  else if(g.k=='nade_flash'){snd('flashbang',c);gunP(c,[1,1,1],60,.45,.3);gunBoomFx(c,0);gunScorch(c,3.4,30,1.2);gunFlash(c)}
  else if(g.k=='nade_molotov')gunMolo(c,g);
@@ -3174,13 +3174,13 @@ function gbPts(n,base){const out=[],used=[[base.x,base.z]],had=!!NAV;if(!NAV)gun
   const p=[cx-off+.5,y,cz-off+.5];if(col(p,.3,1.8))continue;if(used.some(q=>Math.abs(q[0]-p[0])<1.01&&Math.abs(q[1]-p[2])<1.01))continue;used.push([p[0],p[2]]);out.push(p)}
  while(out.length<n)out.push([base.x+(Math.random()-.5)*3,base.y,base.z+(Math.random()-.5)*3]);if(!had){NAV=null;GNV.goal=-1}   // the grid was built with the spawn cage up: throw it away, the bots build it again once the cage is gone
  return out}
-function gbReset(full){if(full)GB.k=0;GB.pDead=0;GBS.planned=0;GBS.groups=[];GBS.know={p:null,t:-999,src:'',by:-1};GBS.contact=0;BG.ta=null;GB.bots.length=0;GB.on=0;GB.hl.length=0;GB.zm=(gm=='gun'&&fight&&GSP&&GTR&&(online?gbOnZM():GZM))?1:0;GB.bm=(gm=='gun'&&fight&&GSP&&GTR&&!GB.zm&&gbOnBM())?1:0;GB.co=(online&&(GB.zm||GB.bm))?1:0;GB.down=0;GB.zN=GB.zm?(online?gbOnZN():GZN):GB.bm?Math.max(2,Math.min(40,GBN)):0;GPMX=GB.zm?100:20;if(GB.zm)PHP=GPMX;else if(PHP>20)PHP=20;GB.tot=0;   // you get one totem for every 3 bots (rounded up); the first is in your offhand, the rest are spares that move into it after each pop
+function gbReset(full){if(full)GB.k=0;GB.pDead=0;GBS.planned=0;GBS.groups=[];GBS.know={p:null,t:-999,src:'',by:-1};GBS.contact=0;BG.ta=null;GB.bots.length=0;GB.on=0;GB.hl.length=0;GB.zm=(gm=='gun'&&fight&&GSP&&GTR&&(online?gbOnZM():GZM))?1:0;GB.bm=(gm=='gun'&&fight&&GSP&&GTR&&!GB.zm&&gbOnBM())?1:0;GB.co=(online&&(GB.zm||GB.bm))?1:0;GB.down=0;GB.zN=GB.zm?(online?gbOnZN():GZN):GB.bm?Math.max(1,Math.min(40,GBN)):0;GPMX=GB.zm?100:20;if(GB.zm)PHP=GPMX;else if(PHP>20)PHP=20;GB.tot=0;   // you get one totem for every 3 bots (rounded up); the first is in your offhand, the rest are spares that move into it after each pop
 
  if(GB.zm){if(GZ){GZ.pln=[null,null];GZ.al=0}const base=GSP.c,n=GB.zN;if(!online||mpRole==1){const pts=gzPts(n,base);for(let i=0;i<n;i++){const p=pts[i];GB.bots.push(gzNew(i+1,{x:p[0],y:p[1],z:p[2],yaw:base.yaw}))}}GB.on=1;
   if(online){GB.rid++;GB.cfg=gbCfg();GB.rw=null;GB.zhL=[];GB.bhL=[];if(mpRole==2){for(const[dx,dz]of[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.2,1.2],[-1.2,-1.2]]){const q=[P.p[0]+dx,P.p[1],P.p[2]+dz];if(!col(q,.3,1.8)){P.p=q;P.pp=q.slice();break}}}}else{GB.pDead=1;gbPark()}}   // zombie mode: the normal bot sits out, every opponent is a zombie
- else if(GB.bm){if(GW.gd0===undefined){GW.gd0=gd;GW.gbn0=GBN}gd=5;const base=GSP.c,n=GB.zN,tm=3-gbOnTeams().me;   // both players are on the same team: as many expert bots as players fill the other team
+ else if(GB.bm){const base=GT==2?GSP.t:GSP.c,n=GB.zN,tm=3-GT;   // both players are on the same team: as many expert bots as players fill the other team
   if(mpRole==1){const pts=gbPts(n,base);for(let i=0;i<n;i++){const p=pts[i],b=gbNew(i+1,{x:p[0],y:p[1],z:p[2],yaw:base.yaw},tm);b.BG.nd={he:0,fl:0,sm:0};GB.bots.push(b)}
-   const pa=GBA>0?gbPts(GBA,GSP.t):[];for(let i=0;i<GBA;i++){const p=pa[i],q=gbNew(i+60,{x:p[0],y:p[1],z:p[2],yaw:GSP.t.yaw},3-tm);q.ally=1;q.BG.nd={he:0,fl:0,sm:0};GB.bots.push(q)}}
+   const pa=GBA>0?gbPts(GBA,GT==2?GSP.c:GSP.t):[];for(let i=0;i<GBA;i++){const p=pa[i],q=gbNew(i+60,{x:p[0],y:p[1],z:p[2],yaw:(GT==2?GSP.c:GSP.t).yaw},3-tm);q.ally=1;q.BG.nd={he:0,fl:0,sm:0};GB.bots.push(q)}}
   GB.on=1;GB.rid++;GB.cfg=gbCfg();GB.rw=null;GB.zhL=[];GB.bhL=[];
   if(mpRole==2){for(const[dx,dz]of[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[1.2,1.2],[-1.2,-1.2]]){const q=[P.p[0]+dx,P.p[1],P.p[2]+dz];if(!col(q,.3,1.8)){P.p=q;P.pp=q.slice();break}}}}
  else if(gm=='gun'&&!online&&fight&&(GBN>1||GBA>0)&&GSP&&GTR){const base=GT==2?GSP.t:GSP.c,n=GBN-1,pts=n>0?gbPts(n,base):[];for(let i=0;i<n;i++){const p=pts[i];GB.bots.push(gbNew(i+2,{x:p[0],y:p[1],z:p[2],yaw:base.yaw},3-GT))}
@@ -3234,9 +3234,11 @@ function gbDraw(){if(!GB.im&&!GB.bots.length)return;gbMesh();const show=GB.on&&!
  for(const im of GB.im){im.count=n;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}
 // ---- who is on which team (the list Tab shows). Online: with two players the team numbers only label them; if both pick the same team the later joiner is moved to the other one
 function gbOnTeams(){const o=mpOpp&&mpOpp.presence;return{me:GT,op:o&&(o.tm==1||o.tm==2)?o.tm:3-GT}}   // same team = team mates against bots, different teams = a duel
-function gbOnBM(){const o=mpOpp&&mpOpp.presence;return online&&gm=='gun'&&!gbOnZM()&&!!o&&(o.tm==1||o.tm==2)&&o.tm==GT}
+function gbOnBM(){const o=mpOpp&&mpOpp.presence;return online&&gm=='gun'&&!gbOnZM()&&!!o}
+function gbSame(){return !!GB.zm||gbOnTeams().op==GT}
+function gbFoe(){const o=mpOpp&&mpOpp.presence;return !!(online&&GB.bm&&o&&!o.dw&&!gbSame())}
 function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
- if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:'You',a:!GB.down,me:1});if(o)put(m0,{n:'Team mate',a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
+ if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:'You',a:!GB.down,me:1});if(o)put(gbSame()?m0:3-m0,{n:gbSame()?'Team mate':'Opponent',a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
  else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:'You',a:PHP>0,me:1});if(o)put(tt.op,{n:'Opponent',a:1})}
  else{put(GT,{n:'You',a:PHP>0,me:1,id:'P'});const bt=3-GT;
   if(gm=='gun'&&GB.zm){const al=GB.bots.filter(b=>!b.dead).length;put(bt,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
@@ -3509,13 +3511,13 @@ Object.assign(GB,{co:0,down:0,rid:0,hrid:-1,bqN:0,zhN:0,bhN:0,zhL:[],bhL:[],last
 function gbOnZM(){return online&&gm=='gun'&&!!(mpRole==1?GZM:(mpOpp&&mpOpp.presence&&mpOpp.presence.zm))}
 function gbCoNow(){return gbOnZM()||gbOnBM()}
 function gbOnZN(){if(online&&window.isOwner){if(isOwner())return Math.max(1,Math.min(100,GZN));const o=mpOpp&&mpOpp.presence;if(o&&+o.zv>0)return Math.max(1,Math.min(100,+o.zv|0))}const v=[GZN],o=mpOpp&&mpOpp.presence;if(o&&+o.zv>0)v.push(+o.zv);return Math.max(1,Math.min(100,Math.round(v.reduce((a,b)=>a+b,0)/v.length)))}
-function gbCfg(){return gbOnZM()?'z'+gbOnZN():gbOnBM()?'b':''}
+function gbCfg(){return gbOnZM()?'z'+gbOnZN():gbOnBM()?'b'+(gbOnTeams().op==GT?1:0):''}
 function gbEnc(){const A=GB.bots.filter(b=>!b.dead),u=new Uint8Array(A.length*8);let o=0;
  for(const b of A){const e=b.N,x=Math.max(0,Math.min(65535,Math.round(e.p[0]*16+16384))),z=Math.max(0,Math.min(65535,Math.round(e.p[2]*16+16384))),y=Math.max(0,Math.min(255,Math.round((e.p[1]+16)*4))),r=Math.round((((e.rot%6.2832)+6.2832)%6.2832)/6.2832*255)&255,f=(b.sa>0?Math.min(15,b.sa):0)|(e.fl>0?16:0)|(b.BG?Math.max(0,BGK.indexOf(b.BG.k))<<5:0);
   u[o++]=b.id;u[o++]=x>>8;u[o++]=x&255;u[o++]=z>>8;u[o++]=z&255;u[o++]=y;u[o++]=r;u[o++]=f}
  let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function gbDec(str){const s=atob(str),out=[],c=(i,j)=>s.charCodeAt(i+j);for(let i=0;i+7<s.length;i+=8)out.push({id:c(i,0),x:((c(i,1)<<8)|c(i,2))/16-1024,z:((c(i,3)<<8)|c(i,4))/16-1024,y:c(i,5)/4-16,rot:c(i,6)/255*6.2832,f:c(i,7)});return out}
-function gbApplySnap(o){const seen=new Set();for(const q of gbDec(o.bz)){seen.add(q.id);let b=GB.bots.find(x=>x.id==q.id);if(!b){b=gzNew(q.id,{x:q.x,y:q.y,z:q.z,yaw:0});if(GB.bm){b.z=0;b.team=3-gbOnTeams().me;if(q.id>=60){b.ally=1;b.team=gbOnTeams().me}}b.rep=1;GB.bots.push(b)}
+function gbApplySnap(o){const seen=new Set();for(const q of gbDec(o.bz)){seen.add(q.id);let b=GB.bots.find(x=>x.id==q.id);if(!b){b=gzNew(q.id,{x:q.x,y:q.y,z:q.z,yaw:0});if(GB.bm){b.z=0;const tt=gbOnTeams();b.team=q.id>=60?tt.op:3-tt.op;b.ally=b.team==tt.me?1:0}b.rep=1;GB.bots.push(b)}
   const e=b.N;b.tp=[q.x,q.y,q.z];e.rot=q.rot;b.sa=q.f&15;if(GB.bm)b.wk=BGK[q.f>>5];e.fl=(q.f&16)?6:0}
  for(const b of GB.bots)if(!seen.has(b.id))b.dead=1;if(+o.zn)GB.zN=+o.zn;GB.on=1}
 function gbRepTick(){for(const b of GB.bots){if(b.dead)continue;const e=b.N;e.pp=e.p.slice();if(b.tp){e.p[0]+=(b.tp[0]-e.p[0])*.45;e.p[1]+=(b.tp[1]-e.p[1])*.45;e.p[2]+=(b.tp[2]-e.p[2])*.45}}}
@@ -3525,13 +3527,14 @@ function gbOnRecv(){const o=mpOpp&&mpOpp.presence;if(!o||!GB.co)return;
   if(o.bri!==undefined&&o.bri!==GB.hrid){GB.hrid=o.bri;GB.bots.length=0}
   if(o.bz!==undefined&&o.bq!==GB.lastBq&&o.bri===GB.hrid){GB.lastBq=o.bq;gbApplySnap(o)}
   if(o.zh)for(const e of o.zh)if(e.i>GB.lastZh){GB.lastZh=e.i;if(!GB.down&&rd.st=='fight'){P.inv=0;P.ld=0;hurtP(+e.d||0,String(e.t||'knife'),[+e.x||0,0,+e.z||0],.15)}}
-  if(o.rw&&o.rw.n>GB.lastRw){GB.lastRw=o.rw.n;if(rd.st=='fight')GB.erOrig(o.rw.w)}}
+  if(o.rw&&o.rw.n>GB.lastRw){GB.lastRw=o.rw.n;if(rd.st=='fight')GB.erOrig(gbSame()?o.rw.w:o.rw.w=='you'?'bot':'you')}}
  else{GB.gDown=o.dw?1:0;
   if(o.bh)for(const e of o.bh)if(e.i>GB.lastBh){GB.lastBh=e.i;const b=GB.bots.find(x=>x.id==e.id);if(b&&!b.dead&&e.d>0&&e.d<=900)gbHurt(b,e.d/10,String(e.t||'hit'))}}}
 // the host decides when the round is over
 function gbCoFinish(res){if(rd.st!='fight')return;GB.rw={n:++GB.rwN,w:res};GB.erOrig(res)}
 function gbCoCheck(){if(mpRole!=1||rd.st!='fight'||!GB.bots.length)return;const o=mpOpp&&mpOpp.presence,guestUp=!!(o&&!GB.gDown);
- if(!GB.bots.some(b=>!b.dead&&!b.ally))gbCoFinish('you');else if(GB.down&&!guestUp)gbCoFinish('bot')}
+ const same=gbSame(),mine=!GB.down||(same&&guestUp)||GB.bots.some(b=>!b.dead&&b.ally),theirs=(!same&&guestUp)||GB.bots.some(b=>!b.dead&&!b.ally);
+ if(!theirs)gbCoFinish('you');else if(!mine)gbCoFinish('bot')}
 function gbCoEndRound(w){if(rd.st!='fight')return;if(w=='bot'){if(!GB.down){GB.down=1;PHP=1;if(GB.die)GB.die();lg('You are down - your team mate can still win the round')}gbCoCheck();return}GB.erOrig(w)}
 GB.gzSend=(d,t,p)=>{GB.zhL.push({i:++GB.zhN,d,t,x:+p[0].toFixed(1),z:+p[2].toFixed(1)});if(GB.zhL.length>14)GB.zhL.shift()};
 function gbCfgCheck(){if(!online||gm!='gun'||!fight)return;const c=gbCfg();if(c!==GB.cfg&&mpOpp){GB.cfg=c;resetRound(1)}}
@@ -3604,7 +3607,7 @@ function gwHide(){const e=document.getElementById('gwx');if(e)e.style.display='n
 function gbAim(b){
  if(!(GB.bm&&online)){gunBotTick();return}
  const G=b.sv&&b.sv.N,o=mpOpp&&mpOpp.presence,eye=[N.p[0],N.p[1]+1.62,N.p[2]],L=[];
- if(!b.ally){if(!GB.down&&!GB.pc)L.push({k:'host',p:P.p});if(G&&o&&!GB.gDown)L.push({k:'guest',p:G.p,e:G})}
+ if(!b.ally&&!GB.down&&!GB.pc)L.push({k:'host',p:P.p});if(G&&o&&!GB.gDown&&!!b.ally!==gbSame())L.push({k:'guest',p:G.p,e:G});
  for(const x of GB.bots)if(x!==b&&!x.dead&&!!x.ally!==!!b.ally)L.push({k:'bot',x,p:x.N.p,e:x.N});
  let best=null,bs=1e9;for(const t of L){const v=[t.p[0]-eye[0],t.p[1]+1-eye[1],t.p[2]-eye[2]],d=Math.hypot(...v)||1,seen=d<80&&losRay(eye,v.map(c=>c/d),d)>=0;
   const sc=d+(seen?0:1000)-(seen&&b.tgE===(t.x||t.k)?6:0);if(sc<bs){bs=sc;best=t}}
@@ -3645,9 +3648,9 @@ function gunFireTick(){if(!FIRES.length&&!(GFB.n>tk)&&!GB.bots.some(b=>b.fb>tk))
   if(age>=f.life+2)FIRES.splice(i,1)}
  if(!fight||rd.st!='fight')return;
  // standing in the flames sets you on fire for 1.2 s after you leave them, and burning hurts every 0.3 s
- if(tk%2==0){if(!(window.GB&&(GB.pDead||GB.co))&&fireIn(N,N.p))GFB.n=tk+24;for(const b of GB.bots)if(!b.dead&&fireIn(b.N,b.N.p))b.fb=tk+24}
+ if(tk%2==0){if(!(window.GB&&(GB.pDead||GB.co&&!gbFoe()))&&fireIn(N,N.p))GFB.n=tk+24;for(const b of GB.bots)if(!b.dead&&fireIn(b.N,b.N.p))b.fb=tk+24}
  if(tk%6==0){
-  if(GFB.n>tk&&!(window.GB&&(GB.pDead||GB.co))){N.inv=0;N.ld=0;hit(Math.random()<.5?.2:.4,0,0,[0,0,0],'Molotov',false);potP([N.p[0],N.p[1]+1,N.p[2]],[1,.55,.1],3,.05,.1)}
+  if(GFB.n>tk&&!(window.GB&&(GB.pDead||GB.co&&!gbFoe()))){N.inv=0;N.ld=0;hit(Math.random()<.5?.2:.4,0,0,[0,0,0],'Molotov',false);potP([N.p[0],N.p[1]+1,N.p[2]],[1,.55,.1],3,.05,.1)}
   for(const b of GB.bots)if(!b.dead&&b.fb>tk){gbHurt(b,Math.random()<.5?.2:.4,'Molotov');potP([b.N.p[0],b.N.p[1]+1,b.N.p[2]],[1,.55,.1],3,.05,.1)}}}
 {const _tf=tick;tick=function(){_tf();if(gm=='gun')gunFireTick()}}
 {const _nc=nadeClr;nadeClr=function(){_nc();gunFireClr()}}
