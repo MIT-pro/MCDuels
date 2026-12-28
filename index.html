@@ -715,7 +715,7 @@ function planCatch(dg,eb){const h=Math.hypot(P.p[0]-eb[0],P.p[2]-eb[2])||1,ux=(P
     const pt=path[t];if(q>3&&pt[3]<0){const e=Math.hypot(N.p[0]+ux*hd-pt[0],N.p[2]+uz*hd-pt[2]);if(e<1.1&&pt[1]>by-.2&&pt[1]<by+2){if(!best||q<best.q)best={dir,d,dg,q};break}}}}}
  return best}
 function hurtP(d,tag,from,kb){if(rd.st!='fight')return;PF.x+=.1;if(from&&tag!='fall'&&tag!='void'&&tag!='pearl'&&shdBlock(from,tag))return;const dir=tag=='fall'||tag=='void'||tag=='pearl';let part=0;const raw=d;if(!dir&&P.inv>0){if(raw<=(P.ld||0))return;part=P.ld;d=raw-part}if(!dir){zHit(d);d=armorDmg(d,1,undefined,tag=='TNT');if(!part)P.inv=10;P.ld=raw}const fr=d;if(tag=='fall'||tag=='pearl')d*=fallMul();
- takeP(d);hurtFlash=1;if(tag=='fall'||tag=='pearl')snd(fr>4?'fallbig':'fallsmall');else{sfxHit(tag,from);snd('hurt')}lg((tag=='fall'||tag=='pearl'?'You took '+tag+' damage -':(online?'Opponent ':'Bot ')+tag+' → you -')+d.toFixed(1));
+ takeP(d);hurtFlash=1;if(tag=='fall'||tag=='pearl')snd(fr>4?'fallbig':'fallsmall');else{sfxHit(tag,from);snd('hurt')}lg((tag=='fall'||tag=='pearl'?'You took '+tag+' damage -':(gm=='gun'?gbColor(online?-3-gbMe():GB.cur?GB.cur.id:0)+' ':online?'Opponent ':'Bot ')+tag+' → you -')+d.toFixed(1));
  if(from&&kb){const hx=P.p[0]-from[0],hz=P.p[2]-from[2],l=Math.hypot(hx,hz)||1;const kf=DIA()?1:1-.1*((AP.h?1:0)+(chest=='plate'?1:0)+(AP.l?1:0)+(AP.b?1:0));P.v[0]+=hx/l*kb*kf;P.v[2]+=hz/l*kb*kf;P.v[1]=Math.max(P.v[1],.36*(kb>.6?1:kf));P.og=0}
  if(PHP<=0)pDie(tag)}
 function bFall(d){const r0=d;d*=fallMul();if(BT.pe)d=Math.min(d,Math.max(0,bEff()-1));takeB(d);snd(r0>4?'fallbig':'fallsmall',N.p);lg('Bot took fall damage -'+d.toFixed(1));if(BHP<=0&&!pop('b','fall'))endRound('you')}
@@ -2319,7 +2319,7 @@ function repStep(dt){const R=REP,d=R.d,F=d.f,now=performance.now();if(R.tr){cons
  if(now-R.ut>100){R.ut=now;if(!R.sd)repUI()}}
 function repCam(){const R=REP;NG.visible=R.cm!=3;if(R.cm==2){const cx=(P.p[0]+N.p[0])/2,cy=(P.p[1]+N.p[1])/2+1,cz=(P.p[2]+N.p[2])/2,c=Math.cos(R.op);cam.position.set(cx+Math.sin(R.oy)*c*R.od,cy+Math.sin(R.op)*R.od,cz+Math.cos(R.oy)*c*R.od);cam.lookAt(cx,cy,cz)}else if(R.cm==3){cam.position.set(N.p[0],N.p[1]+1.62,N.p[2]);cam.rotation.set(R.npt,N.rot-Math.PI,0)}}
 function repHud(w,h){const R=REP,m=R.d.m,bar=(x,y,v,t)=>{g2.fillStyle='#000';g2.fillRect(x-2,y-2,204,24);g2.fillStyle='#333';g2.fillRect(x,y,200,20);g2.fillStyle='#c83a3a';g2.fillRect(x,y,200*Math.max(0,Math.min(20,v))/20,20);g2.textAlign='left';mcText(g2,t,x+6,y+16,'#ffffff',16)};
- bar(12,10,PHP,'You '+(+PHP.toFixed(1))+(TO.p.a?' +'+TO.p.a:''));bar(w-212,10,BHP,(m.online?'Opponent ':'Bot ')+(+BHP.toFixed(1))+(TO.b.a?' +'+TO.b.a:''));
+ bar(12,10,PHP,'You '+(+PHP.toFixed(1))+(TO.p.a?' +'+TO.p.a:''));bar(w-212,10,BHP,(gm=='gun'?gbColor(m.online?-3-gbMe():0)+' ':m.online?'Opponent ':'Bot ')+(+BHP.toFixed(1))+(TO.b.a?' +'+TO.b.a:''));
  g2.textAlign='center';mcText(g2,'REPLAY - '+(OMN[R.d.gm]||R.d.gm)+' - score '+m.ps+' - '+m.bs,w/2,24,'#ffd24a',16);
  if(R.hlOn&&R.hl)mcText(g2,'Highlight '+(R.ci+1)+'/'+R.hl.length+': '+R.hl[R.ci].tx,w/2,46,'#ffffff',16);
  let ev=null;const i=Math.floor(R.pos);for(const e of R.d.e)if(e[0]<=i&&i-e[0]<45)ev=e;if(ev)mcText(g2,ev[2],w/2,h-100,ev[1]==3?'#ff6b6b':ev[1]==2?'#ffb070':ev[1]==1?'#7bd36b':'#ffffff',24);
@@ -3215,7 +3215,7 @@ function gbApply(g){for(const b of GB.hl){const d=b.acc||0,tag=b.zn&&b.zn.n?b.zn
 function gbHurt(b,d,tag){if(b.dead||rd.st!='fight')return;const e=b.N;
  if(b.rep){dmgFx([e.p[0],e.p[1]+1.7,e.p[2]],d);enchFx([e.p[0],e.p[1]+1.2,e.p[2]],8);sfxHit(tag,e.p,1);GB.bhL.push({i:++GB.bhN,id:b.id,d:Math.round(d*10),t:tag});if(GB.bhL.length>14)GB.bhL.shift();return}   // a copy on the guest's screen: the host takes the damage
  b.hp-=d;e.fl=6;if(b.BT)b.BT.hurt=tk;dmgFx([e.p[0],e.p[1]+1.7,e.p[2]],d);enchFx([e.p[0],e.p[1]+1.2,e.p[2]],8);sfxHit(tag,e.p,1);snd('hurt',e.p);if(b.hp<=0)gbKill(b,tag)}
-function gbKill(b,tag){if(b.dead)return;b.dead=1;GB.k++;const e=b.N;if(b.BG&&b.BG.ta)b.BG.ta.dead=1;gbAlert([e.p[0],e.p[1],e.p[2]]);potP([e.p[0],e.p[1]+1,e.p[2]],[.75,.1,.1],26,.12,.12);snd('hurt',e.p);lg('Bot '+b.id+' eliminated ('+tag+')');if(GB.pDead&&GB.bots.every(x=>x.dead||x.ally))endRound('you')}
+function gbKill(b,tag){if(b.dead)return;b.dead=1;GB.k++;const e=b.N;if(b.BG&&b.BG.ta)b.BG.ta.dead=1;gbAlert([e.p[0],e.p[1],e.p[2]]);potP([e.p[0],e.p[1]+1,e.p[2]],[.75,.1,.1],26,.12,.12);snd('hurt',e.p);lg(gbColor(b.id)+' eliminated ('+tag+')');if(GB.pDead&&GB.bots.every(x=>x.dead||x.ally))endRound('you')}
 function gbExplode(c){if(!GB.on)return;for(const b of GB.bots){if(b.dead)continue;const e=b.N,d=Math.hypot(e.p[0]-c[0],e.p[1]+.9-c[1],e.p[2]-c[2]),v=gunHeDmg(d);if(v>0){const a=v*expo(e,c);if(a>0)gbHurt(b,Math.round(a*GHEN),'Grenade')}}}
 // ---- drawing: one instanced mesh per body part, so 40 bots cost 7 draw calls
 const GBC={h:new T.Color(0xc68b64),s:new T.Color(0xc68b64),l:new T.Color(0x3b4aa0),g:new T.Color(0x222222),t1:new T.Color(0x2f6fd0),t2:new T.Color(0xd03b3b),f:new T.Color(0xff5555)},GBM=new T.Matrix4();
@@ -3235,14 +3235,24 @@ function gbDraw(){if(!GB.im&&!GB.bots.length)return;gbMesh();const show=GB.on&&!
 // ---- who is on which team (the list Tab shows). Online: with two players the team numbers only label them; if both pick the same team the later joiner is moved to the other one
 function gbOnTeams(){const o=mpOpp&&mpOpp.presence;return{me:GT,op:o&&(o.tm==1||o.tm==2)?o.tm:3-GT}}   // same team = team mates against bots, different teams = a duel
 function gbOnBM(){const o=mpOpp&&mpOpp.presence;return online&&gm=='gun'&&!gbOnZM()&&!!o}
+function gbMayCamp(ta){if(!ta||!(ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush'||ta.camper))return false;const a=!!GB.pa,L=GB.bots.filter(b=>!!b.ally===a);let n=L.length,up=L.filter(b=>!b.dead).length;
+ if(a){n++;if(!GB.down&&!GB.pc)up++}else if(!online){n++;if(!GB.pDead)up++}
+ return n>1&&up*2>n}   // camp only while most of the team is alive
+// camping spots are judged by what the bot sees from them: a long view (far) with little else open (narrow)
+function campView(q,tow,cone){const ey=q[2]+1.6,base=Math.atan2(tow[1]-q[1],tow[0]-q[0]),len=a=>{const dx=Math.cos(a),dz=Math.sin(a);let far=0;for(const dy of[0,-.03]){let k=.5;while(k<60&&!B.has(Math.floor(q[0]+dx*k)+','+Math.floor(ey+dy*k)+','+Math.floor(q[1]+dz*k)))k+=.5;far=Math.max(far,k)}return far};
+ const r=[];for(let i=0;i<24;i++){const a=base+i*Math.PI/12;r.push({a,d:len(a),off:Math.min(i,24-i)*15})}
+ let best=null;for(const x of r)if(x.off<=cone&&(!best||x.d>best.d))best=x;const open=r.filter(x=>x.d>8&&Math.abs(Math.atan2(Math.sin(x.a-best.a),Math.cos(x.a-best.a)))>.4).length;
+ return{far:best.d,score:best.d-4*open,look:[q[0]+Math.cos(best.a)*best.d,q[1]+Math.sin(best.a)*best.d]}}
+function campSpot(zid,tow){const C=GBS.Z[zid].cells,L=[];for(let k=0;k<40;k++){const q=gbNodeXZ(C[Math.random()*C.length|0]),v=campView(q,tow,75);if(v.far>=15)L.push({q,v})}
+ L.sort((a,b)=>b.v.score-a.v.score);const c=L[Math.random()*Math.min(3,L.length)|0];return c?[c.q[0],c.q[1],c.q[2],...c.v.look]:null}
 function gbSame(){return !!GB.zm||gbOnTeams().op==GT}
 function gbFoe(){const o=mpOpp&&mpOpp.presence;return !!(online&&GB.bm&&o&&!o.dw&&!gbSame())}
 function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
- if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:'You',a:!GB.down,me:1});if(o)put(gbSame()?m0:3-m0,{n:gbSame()?'Team mate':'Opponent',a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
- else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:'You',a:PHP>0,me:1});if(o)put(tt.op,{n:'Opponent',a:1})}
- else{put(GT,{n:'You',a:PHP>0,me:1,id:'P'});const bt=3-GT;
+ if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:!GB.down,me:1});if(o)put(gbSame()?m0:3-m0,{n:gbColor(-3-gbMe()),a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
+ else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:PHP>0,me:1});if(o)put(tt.op,{n:gbColor(-3-gbMe()),a:1})}
+ else{put(GT,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:PHP>0,me:1,id:'P'});const bt=3-GT;
   if(gm=='gun'&&GB.zm){const al=GB.bots.filter(b=>!b.dead).length;put(bt,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
-  else if(gm=='gun'){put(bt,{n:'Bot 1',id:'N',a:!GB.pDead&&BHP>0});let ne=1,na=0;for(const b of GB.bots){if(b.ally)put(GT,{n:'Bot '+(++na),id:'b'+b.id,a:!b.dead});else put(bt,{n:'Bot '+(++ne),id:'b'+b.id,a:!b.dead})}}
+  else if(gm=='gun'){put(bt,{n:gbColor(0),id:'N',a:!GB.pDead&&BHP>0});let ne=1,na=0;for(const b of GB.bots){if(b.ally)put(GT,{n:(++na,gbColor(b.id)),id:'b'+b.id,a:!b.dead});else put(bt,{n:(++ne,gbColor(b.id)),id:'b'+b.id,a:!b.dead})}}
   else put(bt,{n:'Bot ('+['Easy','Normal','Normal','Normal','Hard','Expert'][gd]+')',a:BHP>0})}
  return R}
 function gbHud(){if(REP.on||!fight)return;const w=innerWidth,h=innerHeight;
@@ -3386,28 +3396,35 @@ function gbT(eb){const ta=BG.ta;if(!ta||ta.dead||!GBS.Z||GBS.nav!==NAV)return nu
  GBS.seen[gbZoneAt(me)]=tk;
  if(BT.hurt>0&&tk-BT.hurt<40){if(ta.hu!==BT.hurt){ta.hu=BT.hurt;K.p=[P.p[0],P.p[1],P.p[2]];K.t=tk;K.src='shot';K.by=ta.id;GBS.contact=GBS.contact||tk}
   const w=vd>7?gbTo(P.p):null;return{st:'chase',step:w,aim:[P.p[0],P.p[1]+1.4,P.p[2]],walk:1,kp:K.p,jig:1}}
- if(tk-(GBS.planAt||0)>300+(ta.id%6)*25&&!(K.p&&tk-K.t<60)){const Q=K.p&&tk-K.t<200?K.p:null,F=GBS.Z[GBS.foeZ];let w=Q?gbTo(Q):F?gbGo(F.anchor):null;if(!w&&Q)w=[Q[0],Q[2],Q[1]];
-  const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return{st:'chase',step:w,aim:[me[0]+ux/l*8,eb[1]-.15,me[2]+uz/l*8],walk:0,kp:[P.p[0],P.p[1],P.p[2]]}}
+ if(!gbMayCamp(ta)&&ta.swept!==GBS.planAt&&tk-(GBS.planAt||0)>(ta.play?900:300)+(ta.id%6)*25&&!(K.p&&tk-K.t<60)){const Q=K.p&&tk-K.t<200?K.p:null,F=GBS.Z[GBS.foeZ];let w=Q?gbTo(Q):F?gbGo(F.anchor):null;if(!w&&Q&&Math.hypot(Q[0]-me[0],Q[2]-me[2])>2)w=[Q[0],Q[2],Q[1]];
+  if(w){const A=Q?[Q[0],Q[2]]:gbNodeXZ(F.anchor);if(Math.hypot(A[0]-me[0],A[1]-me[2])<3.2)w=null}
+  if(w){const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return{st:'chase',step:w,aim:[me[0]+ux/l*8,eb[1]-.15,me[2]+uz/l*8],walk:0,kp:[P.p[0],P.p[1],P.p[2]]}}
+  ta.swept=GBS.planAt;ta.li=ta.legs.length;ta.hold=null;ta.arr=0}   // got there (or no way there): search the other zones from now on
  const hasK=K.p&&tk-K.t<GBMEM&&(K.by===ta.id||tk>=(K.s??K.t)+8),dk=hasK?Math.hypot(K.p[0]-me[0],K.p[2]-me[2]):1e9;
  if(ta.role=='lurk'&&!ta.go&&(GBS.contact||hasK)){ta.go=1;ta.goT=tk+50}
  const ahead=(w,r)=>{const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return[me[0]+ux/l*r,eb[1]-.15,me[2]+uz/l*r]};
  // team info: everyone but the anchors (unless it is close) and a lurker that is still waiting goes for the last known spot
- if(hasK&&((ta.role!='anchor'&&ta.role!='ambush')||dk<(K.src=='seen'?45:22))&&!(ta.role=='lurk'&&!ta.go)){let w=gbTo(K.p);if(!w)w=[K.p[0],K.p[2],K.p[1]];
+ if(hasK&&((ta.role!='anchor'&&ta.role!='ambush')||dk<(K.src=='seen'?45:22))&&!(ta.role=='lurk'&&!ta.go)&&Math.hypot(K.p[0]-me[0],K.p[2]-me[2])>3){let w=gbTo(K.p);if(!w)w=[K.p[0],K.p[2],K.p[1]];
   return{st:'chase',step:w,aim:dk<30?[K.p[0],K.p[1]+1.4,K.p[2]]:ahead(w,8),walk:dk<24?1:0,kp:K.p}}
- if(tk<ta.t0+ta.delay)return{st:'hold',step:null,aim:null,walk:1,kp:hasK?K.p:null};
+ if(tk<ta.t0+ta.delay&&gbMayCamp(ta))return{st:'hold',step:null,aim:null,walk:1,kp:hasK?K.p:null};
  for(;;){if(ta.li>=ta.legs.length){let bz=-1,bs=-1e9;const Z=GBS.Z,fz=Z[GBS.foeZ];for(let i=0;i<Z.length;i++){const s=Math.min(tk-(GBS.seen[i]||-900),900)*.01-Math.hypot(Z[i].c[0]-me[0],Z[i].c[1]-me[2])*.04-Math.hypot(Z[i].c[0]-fz.c[0],Z[i].c[1]-fz.c[1])*.05+Math.random()*2;if(s>bs&&Math.hypot(Z[i].c[0]-me[0],Z[i].c[1]-me[2])>8){bs=s;bz=i}}
    if(bz<0)bz=GBS.foeZ;ta.legs.push({t:'go',z:bz})}
+  if(ta.legs[ta.li].t=='hold'&&!gbMayCamp(ta)){ta.li++;ta.hold=null;ta.arr=0;ta.ready=1;continue}
   const L=ta.legs[ta.li],A=gbNodeXZ(L.dest||(L.dest=gbSpot(L.z))),dA=Math.hypot(A[0]-me[0],A[1]-me[2]);
   if(L.t!='hold'){if(dA<3.2&&Math.abs(A[2]-me[1])<3.5){ta.li++;continue}if(L.t=='exec'&&(L.thrown||0)<3&&dA>7&&dA<26&&tk>=BG.nc){L.thrown=(L.thrown||0)+1;gbExecNade(A,eb)}
    const w=gbGo(L.dest)||[A[0],A[1],A[2]];return{st:L.t=='exec'?'exec':'route',step:w,aim:ahead(w,10),walk:0,kp:hasK?K.p:null}}
-  if(!ta.hold){ta.hold=(L.hide?gbHide:gbHold)(L.z,L.tow||GBS.Z[GBS.foeZ].c);ta.hf=gbBfsM(gunNavNode(ta.hold[0],ta.hold[2],ta.hold[1]),24)}const H=ta.hold,dH=Math.hypot(H[0]-me[0],H[1]-me[2]);
+  if(!ta.hold){ta.hold=(gbMayCamp(ta)&&campSpot(L.z,L.tow||GBS.Z[GBS.foeZ].c))||(L.hide?gbHide:gbHold)(L.z,L.tow||GBS.Z[GBS.foeZ].c);ta.hf=gbBfsM(gunNavNode(ta.hold[0],ta.hold[2],ta.hold[1]),24)}const H=ta.hold,dH=Math.hypot(H[0]-me[0],H[1]-me[2]);
   if(!ta.arr&&dH>1.2){const w=gbStepM(ta.hf)||(dH<5?[H[0],H[1],H[2]]:(gbGo(GBS.Z[L.z].anchor)||[H[0],H[1],H[2]]));return{st:'route',step:w,aim:ahead(w,10),walk:dA<12?1:0,kp:hasK?K.p:null}}
   if(!ta.arr){ta.arr=tk;ta.ready=1}
-  const done=L.sync?L.sync.go:L.until=='contact'?(ta.go&&tk>=ta.goT)||tk-ta.arr>L.wait:tk-ta.arr>=(L.wait||0);
+  // nothing where it is watching for 5 s: not worth camping, take a new spot further forward
+  if(gbMayCamp(ta)&&!(GB.pa&&BG.ord)&&!L.fixed&&tk-ta.arr>=100&&!(K.p&&tk-K.t<120&&Math.hypot(K.p[0]-H[0],K.p[2]-H[1])<30)){const Z=GBS.Z,f=Z[GBS.foeZ].c,df=c=>Math.hypot(c[0]-f[0],c[1]-f[1]),used=ta.camped||(ta.camped=new Set());used.add(L.z);
+   let n=-1,bd=1e9;for(let i=0;i<Z.length;i++){const c=Z[i].c,d=Math.hypot(c[0]-H[0],c[1]-H[1]);if(i===GBS.foeZ||used.has(i)||d>=bd||df(c)>df(H)-5||((!GMAP||GMAP=='dust2')&&MCD_LAB([c[0],0,c[1]])=='mid'))continue;n=i;bd=d}
+   if(n>=0)ta.legs.splice(ta.li+1,0,{t:'hold',z:n,wait:1e9,hide:L.hide});ta.li++;ta.hold=null;ta.arr=0;ta.ready=0;continue}
+  const done=L.sync?L.sync.go:L.until=='contact'?(ta.go&&tk>=ta.goT)||tk-ta.arr>L.wait:tk-ta.arr>=(L.wait||0)&&!(L.clear&&K.p&&tk-K.t<200);
   if(done){ta.li++;ta.hold=null;ta.arr=0;ta.ready=0;continue}
   const tw=L.tow||GBS.Z[GBS.foeZ].c,sw=Math.sin(tk/38+ta.id)*.5,ba=Math.atan2(-(tw[0]-H[0]),-(tw[1]-H[1]));   // watch the approach, sweeping a little
   const ax=H[0]-Math.sin(ba+sw)*14,az=H[1]-Math.cos(ba+sw)*14;
-  return{st:'hold',step:null,aim:hasK&&dk<30?[K.p[0],K.p[1]+1.4,K.p[2]]:[ax,eb[1]-.1,az],walk:1,kp:hasK?K.p:null,jig:hasK&&dk<30?1:0}}}
+  return{st:'hold',step:null,aim:hasK&&dk<30?[K.p[0],K.p[1]+1.4,K.p[2]]:H.length>3?[H[3]+sw*1.2,eb[1]-.1,H[4]-sw*1.2]:[ax,eb[1]-.1,az],walk:1,kp:hasK?K.p:null,jig:hasK&&dk<30?1:0}}}
 // ---- team knowledge: shots and running are heard, a death is called out
 function gbHear(p,R,src){if(!GTAC||(online&&!(GB.co&&mpRole==1))||gm!='gun'||!GBS.Z||GB.zm)return;const bots=[{N:N}].concat(GB.bots.filter(b=>!b.dead));if(!bots.some(b=>Math.hypot(b.N.p[0]-p[0],b.N.p[2]-p[2])<R))return;
  if(tk-GBS.know.t<25&&GBS.know.src=='seen')return;const e=src=='step'?2:5;GBS.know={p:[p[0]+(Math.random()-.5)*e*2,p[1],p[2]+(Math.random()-.5)*e*2],t:tk,src,by:-1}}
@@ -5296,7 +5313,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (!r || !r.step || r.st == 'engage' || (GMAP && GMAP != 'dust2') || inLane(N.p[0], N.p[2]) || !inLane(r.step[0], r.step[1])) return r;
     const o = GB.pa && BG.ord, leg = BG.ta && BG.ta.legs[BG.ta.li];
     const forB = o ? o.name == 'B' : leg && leg.z != null && zoneLabel(leg.z) == 'B';
-    if (forB || (BT.hurt > 0 && tk - BT.hurt < 40)) return r;
+    if (forB || (BG.ta && BG.ta.play) || (BT.hurt > 0 && tk - BT.hurt < 40)) return r;
     if ((BG.dw = (BG.dw || 0) + 1) > 300) return Object.assign({}, r, { walk: 1 }); // after about 15 s, creep in
     if (GB.pa && !GB.doorSaid) { GB.doorSaid = 1; say('Holding mid door, not rushing it.', 'callouts_letstakeitslow'); }
     return { st: 'hold', step: null, aim: [12.5, eb[1] - 0.4, 1.5], walk: 1 };
@@ -5927,9 +5944,10 @@ function sweep(eb,r,ta){const me=N.p,K=GBS.know;look(eb,ta);
  if(r.st=='engage'||(BT.hurt>0&&tk-BT.hurt<60)||tk<ta.bait)return r;
  const o=GB.pa&&BG.ord;if(o&&(o.type=='follow'||o.dur==1600))return r;   // following you or camping: stay
  if(o&&o.type=='place'&&!o.auto){BG.call=null;if(BG.sk&&BG.sk.lab!==o.name)BG.sk=null}
- const leg=ta.legs[ta.li];if(leg&&leg.t=='hold'&&(ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')){BG.sk=null;return r}
+ const leg=ta.legs[ta.li];if(leg&&leg.t=='hold'&&(gbMayCamp(ta))){BG.sk=null;return r}
  let w=BG.sk;if(w&&w.S!==SW[team()+w.lab])w=BG.sk=null;
- if(r.st=='chase'&&fresh&&K.src=='seen'&&!(kl=='mid'&&dust())){if(!BG.call||BG.call.lab!==kl)BG.call={lab:kl,t:K.s??K.t,at:tk,round:VROUND}}
+ {const at=K.p&&tk-K.t<60?area(K.p[0],K.p[2]):'mid',g=GBS.call;if(at!='mid'&&(!g||g.round!==VROUND||g.lab!==at||K.t-g.t>60))GBS.call={lab:at,t:K.t,at:tk,round:VROUND,c:g&&g.lab===at&&g.round===VROUND?g.c+1:1};
+  const n=GBS.call;if(!o&&n&&n.round===VROUND&&(!BG.call||n.t>BG.call.t))BG.call={...n}}
  if(BG.call&&(tk-BG.call.at>900||BG.call.round!==VROUND))BG.call=null;
  if(w&&BG.call&&w.lab!==BG.call.lab)w=BG.sk=null;
  const c=BG.call;
@@ -6001,7 +6019,7 @@ function utility(r,ta){if(!r.step||BG.np||BG.rl>0||tk<BG.nc||tk<(GB.ft||0)||tk-(
 {const base=resetRound;resetRound=function(f){MAP={};PLAN={};return base(f)}}}
 // ===== team mates: only WHICH PART of the map they are in; an idle bot backs up one who is alone in another part =====
 {const base=gbT;gbT=function(eb){const r=base(eb),ta=BG.ta;if(!r||!ta||ta.dead||r.step||r.st=='engage'||!GBS.Z||GBS.nav!==NAV)return r;
- if(tk-(BG.seenT??-999)<60||(GB.pa&&BG.ord)||ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')return r;
+ if(tk-(BG.seenT??-999)<60||(GB.pa&&BG.ord)||gbMayCamp(ta))return r;
  const me=N.p,mine=MCD_LAB(me),labs=GB.bots.filter(x=>!!x.ally===!!GB.pa&&x!==GB.cur&&!x.dead).map(x=>MCD_LAB(x.N.p));
  const lab=labs.find(l=>l!==mine&&labs.filter(q=>q===l).length==1),c=lab&&MCD_CENTRE(lab),step=c&&gbTo(c);
  return step?{st:'route',step,aim:[step[0]+(step[0]-me[0])*6,eb[1]-.15,step[1]+(step[1]-me[2])*6],walk:0,kp:null}:r}}
@@ -6027,10 +6045,80 @@ function viaZone(from,to){const D=gap(from,to),L=[];GBS.Z.forEach((z,i)=>{const 
  if(BG.ix==null||r.st=='engage'||Math.hypot(me[0]-BG.ix,me[2]-BG.iz)>2.5||tk<BG.it||tk-(BG.il??-99)>3){BG.ix=me[0];BG.iz=me[2];BG.it=tk}BG.il=tk;
  const o=GB.pa&&BG.ord;
  // standing is right when you told it to (camp, follow, hold) and for snipers and campers holding an angle
- if((o&&(o.type=='follow'||o.dur==1600||o.name=='mid'))||(GB.pa&&GB.holdFire)||ta.kind=='sniper'||ta.kind=='camper'||ta.role=='ambush')return r;
+ if((o&&(o.type=='follow'||o.dur==1600||o.name=='mid'))||(GB.pa&&GB.holdFire)||gbMayCamp(ta))return r;
  if(tk-BG.it<60)return r;
  BG.it=tk;BG.exact=tk+200;
  const lab=o&&(o.name=='A'||o.name=='B')?o.name:(BG.lab2=(BG.lab2||MCD_LAB(me))=='A'?'B':'A');MCD_PATROL(lab);return r}}
 armAll();
+
+// ===== team tactics, one priority list: your order, hurt, mid doors, anchor back, sniper's back, pair, regroup, keep moving =====
+{const base=gbT;let DS=null;
+const D=(a,x,z)=>Math.hypot(a[0]-x,a[2]-z),inL=(x,z)=>x>=10&&x<15&&z>=-7&&z<10;
+const go=(to,aim,r,walk)=>({st:'route',step:to,aim,walk:walk||0,kp:r.kp});
+const cells=f=>{const o=[];for(const Z of GBS.Z)for(const n of Z.cells){const q=gbNodeXZ(n);if(f(q))o.push({n,q})}return o};
+function doors(){if(DS&&DS.nav===NAV)return DS.v;const end=Math.abs(GSP.c.z-10)<Math.abs(GSP.c.z+7)?10:-7,mid=cells(q=>inL(q[0],q[1])&&Math.abs(q[1]-1.5)<2)[0];
+ const v=cells(q=>!inL(q[0],q[1])&&(end==10?q[1]>=10:q[1]<-7)&&Math.hypot(q[0]-12.5,q[1]-end)<30).filter(c=>gunVis([c.q[0],c.q[2]+1.6,c.q[1]],[12.5,mid?mid.q[2]:c.q[2],1.5])).map(c=>({...c,v:campView(c.q,[12.5,1.5],20)})).sort((a,b)=>b.v.score-a.v.score);
+ const two=v.length?[v[0]]:[],far=v.length&&[...v].reverse().find(c=>Math.hypot(c.q[0]-v[0].q[0],c.q[1]-v[0].q[1])>=4);if(far)two.push(far);DS={nav:NAV,v:two};return two}
+gbT=function(eb){const r=base(eb),ta=BG.ta;if(!r||!ta||ta.dead||!GBS.Z||GBS.nav!==NAV||!GSP)return r;const me=N.p,o=GB.pa&&BG.ord,fight=r.st=='engage';
+ if(o&&(o.type=='follow'||o.dur==1600))return r;
+ const side=GB.bots.filter(b=>!!b.ally===!!GB.pa),team=side.filter(b=>!b.dead),mates=team.filter(b=>b!==GB.cur),i=team.indexOf(GB.cur),most=team.length*2>side.length;
+ const fz=GBS.Z[GBS.foeZ].c,ct=Math.hypot(fz[0]-GSP.t.x,fz[1]-GSP.t.z)<Math.hypot(fz[0]-GSP.c.x,fz[1]-GSP.c.z),own=ct?GSP.c:GSP.t;
+ const near=mates.slice().sort((a,b)=>D(a.N.p,me[0],me[2])-D(b.N.p,me[0],me[2]))[0],nd=near?D(near.N.p,me[0],me[2]):1e9;
+ const call=t=>{if(GB.pa&&!(tk<GB.coT&&GB.coT-tk<=100)){GB.coT=tk+100;lg('Team mate: '+t)}};
+ // hurt: fall back to a team mate (or home) without stopping
+ const hp=GB.cur?GB.cur.hp:typeof BHP=='number'?BHP:null;if(hp!=null){if(BG.mxr!==VROUND){BG.mxr=VROUND;BG.mx=hp}BG.mx=Math.max(BG.mx,hp);
+  if(hp<BG.mx*.4&&BT.hurt>0&&tk-BT.hurt<100){const to=near&&nd>3?near.N.p:[own.x,own.y,own.z],w=gbTo(to);if(w)return go(w,r.aim||(r.kp&&[r.kp[0],r.kp[1]+1.4,r.kp[2]]),r)}}
+ // mid doors (dust2, CT side)
+ if(ct&&(!ta.play||ta.play=='gM')&&(!GMAP||GMAP=='dust2')&&!o&&most&&i>=0&&i<Math.min(2,team.length-1)){const s=doors()[i];if(s){if(fight){call('Enemies pushing CT spawn through mid!');return r}
+   if(Math.hypot(s.q[0]-me[0],s.q[1]-me[2])>1.2)return go(gbGo(s.n)||s.q,[s.v.look[0],eb[1]-.2,s.v.look[1]],r);return{st:'hold',step:null,aim:[s.v.look[0],eb[1]-.2,s.v.look[1]],walk:1,kp:r.kp}}}
+ const sniper=ta.kind=='sniper'||ta.kind=='camper';
+ if(fight){if(sniper&&gbMayCamp(ta))call('Sniper here, enemy in sight!');if(BG.gd)call('One coming behind you, sniper!');return r}
+ // one defender stays on the other site until the push is seen twice
+ const c=GBS.call;if(ct&&!o&&i>=0&&mates.length&&c&&c.round===VROUND&&c.c<2&&tk-c.at<300){const h=MCD_CENTRE(c.lab),oth=MCD_CENTRE(c.lab=='A'?'B':'A');
+  if(h&&oth&&mates.every(b=>D(b.N.p,h[0],h[2])<=D(me,h[0],h[2]))){if(D(me,oth[0],oth[2])>7){const w=gbTo(oth);if(w)return go(w,[oth[0],eb[1],oth[2]],r)}else BG.stay=tk}}
+ // guard the other way in behind a camping sniper, pacing between two spots
+ const sn=!sniper&&!o&&i==2&&mates.find(b=>{const t=b.BG&&b.BG.ta;return t&&(t.kind=='sniper'||t.kind=='camper')&&t.arr});
+ if(sn){const s=sn.N.p;if(!BG.gd||BG.gd.b!==sn||BG.gd.r!==VROUND){const hs=Math.hypot(s[0]-own.x,s[2]-own.z),v=cells(q=>{const d=Math.hypot(q[0]-s[0],q[1]-s[2]);return d>3&&d<9&&Math.abs(q[2]-s[1])<2&&Math.hypot(q[0]-own.x,q[1]-own.z)<hs});BG.gd={b:sn,r:VROUND,k:0,p:v.length?[v[0],v[v.length-1]]:null}}
+  const g=BG.gd;if(g.p){let t=g.p[g.k];if(Math.hypot(t.q[0]-me[0],t.q[1]-me[2])<1.5){g.k^=1;t=g.p[g.k]}const w=gbGo(t.n);if(w)return go(w,[own.x,eb[1]-.2,own.z],r,1)}}else BG.gd=null;
+ // pairs: odd ones stay close to the one before and watch another angle
+ const lead=!sniper&&!o&&i>2&&i%2?team[i-1]:null;
+ if(lead&&lead.BG.ta&&lead.BG.ta.play===ta.play){const d=D(lead.N.p,me[0],me[2]);if(d>6){const w=gbTo(lead.N.p);if(w)return go(w,[w[0],eb[1],w[1]],r)}else if(r.step){return{...r,aim:[me[0]-(r.step[1]-me[2])*6,eb[1]-.15,me[2]+(r.step[0]-me[0])*6]}}}
+ // leader with nobody close: circle for a few seconds instead of stopping
+ const df=p=>Math.hypot(p[0]-fz[0],p[2]-fz[1]);
+ if(!sniper&&!o&&r.step&&near){if(nd>12&&mates.every(b=>df(me)<df(b.N.p))&&!(tk<BG.rgc&&BG.rgc-tk<=400)){BG.rgc=tk+400;BG.rg={p:me.slice(),u:tk+100,r:VROUND}}
+  const g=BG.rg;if(g&&g.r===VROUND&&tk<g.u&&nd>8){const a=tk*.09+ta.id,x=g.p[0]+Math.cos(a)*2,z=g.p[2]+Math.sin(a)*2;if(!col([x,g.p[1]+1.05,z],.3,1.8))return go([x,z,g.p[1]],[g.p[0]+Math.cos(a)*12,eb[1],g.p[2]+Math.sin(a)*12],r)}}
+ // never stand still (campers excepted)
+ if(gbMayCamp(ta))return r;
+ let g=BG.rm;if(g&&(tk>g.u||g.r!==VROUND||Math.hypot(me[0]-g.p[0],me[2]-g.p[1])<3))g=BG.rm=null;
+ const moving=r.step&&Math.hypot(r.step[0]-me[0],r.step[1]-me[2])>.15,far=r.st=='chase'&&r.kp&&D(r.kp,me[0],me[2])>6;
+ if(moving&&(!g||far))return r;
+ if(!g){let n=gbSpot(Math.random()*GBS.Z.length|0);if(BG.stay&&tk-BG.stay<20){const v=cells(q=>Math.hypot(q[0]-me[0],q[1]-me[2])<8);if(v.length)n=v[Math.random()*v.length|0].n}g=BG.rm={n,p:gbNodeXZ(n),u:tk+100,r:VROUND}}
+ const w=gbGo(g.n);if(!w){BG.rm=null;return r}
+ return go(w,[w[0]+(w[0]-me[0])*6,eb[1]-.15,w[1]+(w[1]-me[2])*6],r)}}
+// ===== colour names (one seed per match, shared online) =====
+const CNAMES='Red,Orange,Yellow,Green,Blue,Purple,Pink,Cyan,Lime,Teal,Navy,Maroon,Olive,Coral,Salmon,Gold,Silver,Bronze,Indigo,Violet,Magenta,Crimson,Scarlet,Amber,Peach,Mint,Emerald,Jade,Aqua,Azure,Cobalt,Sapphire,Ruby,Plum,Lavender,Lilac,Mauve,Beige,Tan,Brown,Chocolate,Khaki,Ivory,White,Black,Gray,Charcoal,Turquoise,Fuchsia,Cherry,Lemon,Rust,Sand'.split(',');
+var CSEED=Math.random()*1e6|0;
+function gbColor(id){if(GB.zm)return'Zombie';const s=online&&mpRole==2&&mpOpp&&mpOpp.presence&&mpOpp.presence.cs;return CNAMES[((id*7+(s||CSEED))%53+53)%53]}
+function gbMe(){return online&&mpRole==2?-2:-1}
+{const b=mpPres;mpPres=function(){const o=b();o.cs=CSEED;return o}}
+{const b=lg;lg=function(m){if(typeof m=='string'&&m.startsWith('Team mate')&&GB.cur)m=gbColor(GB.cur.id)+m.slice(9);return b(m)}}
+// ===== playbook: l=long/tunnels, s=short/mid, c=camp then clear, g=guard; A, B, M =====
+{const base=gbPlan;const CT={'long hold':'cA gA cB gM cA cB','stack A':'cA cA gA sA cB','stack B':'cB cB gB sB cA','mid control':'gM cA gA cB sM','push long':'lA lA gA cB gM','push tunnels':'lB lB gB cA gM'},
+T={'rush A long':'lA','rush A short':'sA','rush B tunnels':'lB','rush B mid':'sB','split A':'lA sA','split B':'lB sB','fake A, go B':'lA lB lB sB','fake B, go A':'lB lA lA sA','slow A':'cA sA gM','slow B':'cB sB gM'},
+SAY={lA:'take long to A',sA:'take short through mid to A',lB:'take the tunnels to B',sB:'go through mid to B',cA:'camp long and watch the A door',cB:'camp the B entrance',gA:'guard the path from CT to A',gB:'guard the back of B',gM:'hold mid',sM:'push mid'};
+gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
+ const us=GB.pa?[]:[BG];for(const b of GB.bots)if(!b.dead&&!!b.ally===!!GB.pa)us.push(b.BG);
+ const fz=Z[GBS.foeZ].c,ct=Math.hypot(fz[0]-GSP.t.x,fz[1]-GSP.t.z)<Math.hypot(fz[0]-GSP.c.x,fz[1]-GSP.c.z),own=ct?GSP.c:GSP.t;
+ const C={A:MCD_CENTRE('A'),B:MCD_CENTRE('B'),M:MCD_CENTRE('mid')};if(!C.A||!C.B||!C.M)return;
+ const dist=(c,x,z)=>Math.hypot(c[0]-x,c[1]-z),zone=(x,z)=>Z.reduce((b,q,i)=>dist(q.c,x,z)<dist(Z[b].c,x,z)?i:b,0);
+ const flank=S=>{const D=Math.hypot(C[S][0]-own.x,C[S][2]-own.z);let best=zone(C[S][0],C[S][2]),bs=-1;Z.forEach((q,i)=>{const a=dist(q.c,own.x,own.z),b=dist(q.c,C[S][0],C[S][2]),m=dist(q.c,C.M[0],C.M[2]);if(a>8&&b>8&&a+b<D*2.2&&m>bs&&MCD_LAB([q.c[0],0,q.c[1]])!='mid'){bs=m;best=i}});return best};
+ const P=ct?CT:T,names=Object.keys(P),name=names[Math.random()*names.length|0],roles=P[name].split(' ');GBS.name=name;GBS.groups=[];
+ us.forEach((bg,i)=>{const ta=bg&&bg.ta;if(!ta)return;const code=roles[i%roles.length],k=code[0],S=code[1],mid=zone(C.M[0],C.M[2]),site=S=='M'?mid:zone(C[S][0],C[S][2]),wp=S=='M'?mid:k=='s'?mid:flank(S),
+  door=zone((Z[wp].c[0]+C[S=='M'?'M':S][0])/2,(Z[wp].c[1]+C[S=='M'?'M':S][2])/2),hold=(z,w,o)=>({t:'hold',z,wait:w,fixed:1,...o});
+  ta.play=code;ta.li=0;ta.hold=null;ta.arr=0;ta.camper=k=='c'||k=='g';
+  if(k=='c')ta.legs=[hold(wp,240+i*20,{clear:1}),hold(door,240,{clear:1}),{t:'go',z:site},{t:'go',z:Math.random()<.5?mid:zone(C[S=='A'?'B':'A'][0],C[S=='A'?'B':'A'][2])}];
+  else if(k=='g')ta.legs=[hold(S=='M'?mid:zone((own.x+C[S][0])/2,(own.z+C[S][2])/2),1e9)];
+  else ta.legs=[{t:'go',z:wp},{t:'exec',z:site}]});
+ if(GB.pa&&us.length){const me=gbColor(gbMe()),lead=gbColor((GB.bots.find(b=>b.ally&&!b.dead)||{id:0}).id);lg(lead+': '+me+', '+SAY[roles[us.length%roles.length]]+'! ('+name+')')}}}
 </script>
 </body></html>
