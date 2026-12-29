@@ -2522,8 +2522,9 @@ function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1
   if(g.rch){yaw+=(Math.sin(n*1.3+GN.sw0)*.7+(Math.random()-.5)*.7)*g.rch*Math.min(1,.3+n*.12)*GRC;if(n==0)GN.sw0=Math.random()*6.28}}gsnd('gf_'+k);psw=1;
  const at=(D,q)=>[eye[0]+D[0]*q,eye[1]+D[1]*q,eye[2]+D[2]*q];gunP(at(L,.9),[1,.8,.3],5,.05,.03);
  const n=g.pel||1,rng=n>1?35:120;let tot=0,head=0,d0=rng,zb2=null;
-
- for(let i=0;i<n;i++){const D=L.slice();
+ const hold=bloomShot(GN.bl||(GN.bl={}),k,g.rate)*(GN.ads?.7:1)/1000,still=n>1?(g.spr||0):((SPREAD[k]||[8])[0])/1000;
+ for(let i=0;i<n;i++){const sp=(g.sc&&!GN.ads?(g.spr||0)+.006:still*(GN.ads?.5:1)+(GN.ads?0:.002))+hold;   // unscoped snipers stay wild
+ let D=L.map(x=>x+(Math.random()-.5)*2*sp);const dl=Math.hypot(...D);D=D.map(x=>x/dl);
   const xs=gbCand(eye,D,rng),t=(window.GB&&(GB.pDead||GB.co&&!gbFoe()))?-1:rayBox(eye,D,N.p,.05,N.hh),tr=gunTrace(eye,D,rng,g,t>=0&&t<=rng?t:-1,xs),pm=tr.m;let ok=t>=0&&t<=rng&&tr.stop>=t&&pm>0,d=ok?t:tr.stop;
   {const bodies=xs.filter(e=>e.m>0&&tr.stop>=e.t).map(e=>({t:e.t,x:e}));if(ok)bodies.push({t,n:1});bodies.sort((a,c)=>a.t-c.t);
    let f=1;for(const bd of bodies.slice(0,5)){if(bd.n){const z=gunZone(N,N.rot,at(D,t));tot+=gunDmg(g,z,'n')*pm*f;if(!zb2||z.m>zb2.m)zb2=z}else{const m0=bd.x.m;bd.x.m=m0*f;gbShot(bd.x,D,at,g);bd.x.m=m0}f*=GBPEN}   // the bullet goes on through a body, 40% weaker after each one
@@ -2648,10 +2649,10 @@ function gunBotTick(){
  if(BG.rl<=0&&BG.sw<=0&&!BG.np&&BG.a[k]>0&&tk>=BG.cd&&los&&(spray||tk-BG.ls>Math.round(([24,20,16,13,11,9][gd]||13)*(BG.rv||1)*(BG.quick?.75:1)))&&err<tol&&!blind){
   BG.bs=(tk-BG.lf<=g.rate+3)?Math.min(8,BG.bs+1):0;BG.lf=tk;BG.a[k]--;
   let cd=g.rate+(g.au?0:Math.round(Math.random()*(6-skill*5)));
-  if(g.au){BG.burst++;if(BG.burst>=3+(Math.random()*4|0)){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
+  if(g.au){BG.burst++;if(BG.burst>=(vd<10?14+(Math.random()*8|0):vd<20?3+(Math.random()*2|0):1+(Math.random()*2|0))){BG.burst=0;cd+=Math.round((10+Math.random()*14)*(1.2-skill*.6))}}
   BG.cd=tk+cd;
-
-  const D=D0.slice(),dl=Math.hypot(...D)||1;D[0]/=dl;D[1]/=dl;D[2]/=dl;
+  const[still,run]=SPREAD[k]||[8,120],move=Math.min(1,Math.hypot(N.v[0],N.v[2])/.2),human=([20,16,12,9,6,4][gd]||9)*Math.max(.35,1-(tk-BG.ls)/50);
+  const sp=(still+bloomShot(BG.bl||(BG.bl={}),k,g.rate)+run*.2*move+human)/1000,D=D0.map(x=>x+(Math.random()+Math.random()-1)*1.6*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
   (GB.trails=GB.trails||[]).push({f:eb.slice(),d:D.slice(),a:mine,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();
   if(BG.rp)P.p=BG.rp;const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),pm=t>=0&&t<=120?(!bl||bl.t>=t?1:gunPen(eb,D,t,g)):0,ok=pm>0,d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
   gunBotSnd('gf_'+k,N.p);gunP(at(.9),[1,.8,.3],9,.07,.035);gunP(at(1.1),[1,.45,.1],5,.04,.025);gunP(at(d),[1,.7,.3],7,.09,.04);for(let q=2.5;q<d;q+=GB.on?12:4)gunP(at(q),[1,.95,.6],1,.003,.002);
@@ -3127,7 +3128,7 @@ function nadeTick(){for(let i=GRN.length-1;i>=0;i--){const g=GRN[i];g.l++;g.v[1]
  for(let i=SMK.length-1;i>=0;i--){const s=SMK[i],age=tk-s.t0;s.r=3.9*Math.min(1,age/14)*(age>s.life-50?Math.max(0,(s.life-age)/50):1);const sc=Math.min(1,age/14);s.g.scale.setScalar(Math.max(.01,sc));s.mt.opacity=.95*(age>s.life-50?Math.max(0,(s.life-age)/50):1);if(age>=s.life){S.remove(s.g);zDisp(s.g);SMK.splice(i,1)}}}
 function nadeBoom(g){const c=g.p.slice();
  if(g.k=='nade_he'){snd('explode',c);gunBoomFx(c,1);gunScorch(c,5.5,72,1.9);if(!g.gh){const im=e=>{const d=Math.hypot(e.p[0]-c[0],e.p[1]+.9-c[1],e.p[2]-c[2]),v=gunHeDmg(d);return v>0?v*expo(e,c):0};let a=im(N);
-   if(a>0&&g.own!='b'&&!(window.GB&&GB.co&&!gbFoe())){N.inv=0;N.ld=0;const k=Math.min(1,a/14);hit(Math.round(a*GHEN),.6*k,.4*k,[N.p[0]-c[0],0,N.p[2]-c[2]],'Grenade',false)}
+   if(a>0&&!(window.GB&&GB.co&&!gbFoe())){N.inv=0;N.ld=0;const k=Math.min(1,a/14);hit(Math.round(a*GHEN),.6*k,.4*k,[N.p[0]-c[0],0,N.p[2]-c[2]],'Grenade',false)}
    a=im(P);if(a>0){hurtP(Math.round(a*GHEP),'Grenade',null,0);const k=Math.min(1,a/14),u=[P.p[0]-c[0],P.p[1]+.9-c[1],P.p[2]-c[2]],l=Math.hypot(...u)||1;}}}
  else if(g.k=='nade_flash'){snd('flashbang',c);gunP(c,[1,1,1],60,.45,.3);gunBoomFx(c,0);gunScorch(c,3.4,30,1.2);gunFlash(c)}
  else if(g.k=='nade_molotov')gunMolo(c,g);
@@ -3271,7 +3272,7 @@ var FRAGS=new Map();
 {const _gf=gunFire;gunFire=function(k,L,eye,hand){gbHear(eye,48,'shot');return _gf(k,L,eye,hand)}}
 {const _rr4=resetRound;resetRound=function(f){_rr4(f);gbReset(f)}}
 {const _sg=setupMode;setupMode=function(){_sg();if(!fight)gbReset(1)}}
-{const _nb=nadeBoom;nadeBoom=function(g){_nb(g);if(g.k=='nade_he'&&g.own!='b'&&!g.gh)gbExplode(g.p.slice())}}
+{const _nb=nadeBoom;nadeBoom=function(g){_nb(g);if(g.k=='nade_he'&&!g.gh)gbExplode(g.p.slice())}}
 {const _gs=gunBotSnd;gunBotSnd=function(n,pos){if(GB.cur&&GB.snd++>=4)return;_gs(n,pos)}}
 {const _gp=gunP;gunP=function(c,col,n,sp,up){if(GB.cur&&GB.fx++>=10)return;_gp(c,col,n,sp,up)}}
 {const _fz2=zFrame;zFrame=function(dt,t){gbDraw();_fz2(dt,t)}}
@@ -3666,7 +3667,9 @@ function gunFireTick(){if(!FIRES.length&&!(GFB.n>tk)&&!GB.bots.some(b=>b.fb>tk))
  if(!fight||rd.st!='fight')return;
  // standing in the flames sets you on fire for 1.2 s after you leave them, and burning hurts every 0.3 s
  if(tk%2==0){if(!(window.GB&&(GB.pDead||GB.co&&!gbFoe()))&&fireIn(N,N.p))GFB.n=tk+24;for(const b of GB.bots)if(!b.dead&&fireIn(b.N,b.N.p))b.fb=tk+24}
+ if(tk%2==0&&fireIn(P,P.p))GFB.p=tk+24;
  if(tk%6==0){
+  if(GFB.p>tk&&!GB.down&&!GB.pc)hurtP((Math.random()<.5?.2:.4)*GHEP/GHEN,'Molotov',null,0);
   if(GFB.n>tk&&!(window.GB&&(GB.pDead||GB.co&&!gbFoe()))){N.inv=0;N.ld=0;hit(Math.random()<.5?.2:.4,0,0,[0,0,0],'Molotov',false);potP([N.p[0],N.p[1]+1,N.p[2]],[1,.55,.1],3,.05,.1)}
   for(const b of GB.bots)if(!b.dead&&b.fb>tk){gbHurt(b,Math.random()<.5?.2:.4,'Molotov');potP([b.N.p[0],b.N.p[1]+1,b.N.p[2]],[1,.55,.1],3,.05,.1)}}}
 {const _tf=tick;tick=function(){_tf();if(gm=='gun')gunFireTick()}}
@@ -6104,8 +6107,8 @@ function gbMe(){return online&&mpRole==2?-2:-1}
 {const b=mpPres;mpPres=function(){const o=b();o.cs=CSEED;return o}}
 {const b=lg;lg=function(m){if(typeof m=='string'&&m.startsWith('Team mate')&&GB.cur)m=gbColor(GB.cur.id)+m.slice(9);return b(m)}}
 // ===== playbook: l=long/tunnels, s=short/mid, c=camp then clear, g=guard; A, B, M =====
-{const base=gbPlan;const CT={'long hold':'cA gA cB gM cA cB','stack A':'cA cA gA sA cB','stack B':'cB cB gB sB cA','mid control':'gM cA gA cB sM','push long':'lA lA gA cB gM','push tunnels':'lB lB gB cA gM'},
-T={'rush A long':'lA','rush A short':'sA','rush B tunnels':'lB','rush B mid':'sB','split A':'lA sA','split B':'lB sB','fake A, go B':'lA lB lB sB','fake B, go A':'lB lA lA sA','slow A':'cA sA gM','slow B':'cB sB gM'},
+{const base=gbPlan;const CT={'long hold':'cA gA cB gM cA cB','stack A':'cA cA gA sA cB','stack B':'cB cB gB sB cA','mid control':'gM cA gA cB gM','push long':'lA lA gA cB gM','push tunnels':'lB lB gB cA gM'},
+T={'rush A long':'lA','rush A short':'sA','rush B tunnels':'lB','rush B mid':'sB','split A':'lA sA','rush mid, flank both':'sA sB sA lA','split B':'lB sB','fake A, go B':'lA lB lB sB','fake B, go A':'lB lA lA sA','slow A':'cA sA gM','slow B':'cB sB gM'},
 SAY={lA:'take long to A',sA:'take short through mid to A',lB:'take the tunnels to B',sB:'go through mid to B',cA:'camp long and watch the A door',cB:'camp the B entrance',gA:'guard the path from CT to A',gB:'guard the back of B',gM:'hold mid',sM:'push mid'};
 gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
  const us=GB.pa?[]:[BG];for(const b of GB.bots)if(!b.dead&&!!b.ally===!!GB.pa)us.push(b.BG);
@@ -6115,7 +6118,7 @@ gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
  const flank=S=>{const D=Math.hypot(C[S][0]-own.x,C[S][2]-own.z);let best=zone(C[S][0],C[S][2]),bs=-1;Z.forEach((q,i)=>{const a=dist(q.c,own.x,own.z),b=dist(q.c,C[S][0],C[S][2]),m=dist(q.c,C.M[0],C.M[2]);if(a>8&&b>8&&a+b<D*2.2&&m>bs&&MCD_LAB([q.c[0],0,q.c[1]])!='mid'){bs=m;best=i}});return best};
  const P=ct?CT:T,names=Object.keys(P),name=names[Math.random()*names.length|0],roles=P[name].split(' ');GBS.name=name;GBS.groups=[];
  const codes=us.map((_,i)=>roles[i%roles.length]),n=codes.length;
- if(n>1){if(ct){codes[n-1]='gM';if(n>3)codes[n-2]='gM'}else if(!codes.some(c=>/^(gM|sM|sA|sB)$/.test(c)))codes[n-1]=name.includes('B')?'sB':'sA'}
+ if(n>1){if(ct){codes[n-1]='gM';if(n>3)codes[n-2]='gM'}else if(!/mid/.test(name)&&!codes.includes('gM'))codes[n-1]='gM'}
  us.forEach((bg,i)=>{const ta=bg&&bg.ta;if(!ta)return;const code=codes[i],k=code[0],S=code[1],mid=zone(C.M[0],C.M[2]),site=S=='M'?mid:zone(C[S][0],C[S][2]),wp=S=='M'?mid:k=='s'?mid:flank(S),
   door=zone((Z[wp].c[0]+C[S=='M'?'M':S][0])/2,(Z[wp].c[1]+C[S=='M'?'M':S][2])/2),hold=(z,w,o)=>({t:'hold',z,wait:w,fixed:1,...o});
   ta.play=code;ta.li=0;ta.hold=null;ta.arr=0;ta.camper=k=='c'||k=='g';
@@ -6124,11 +6127,40 @@ gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
   else ta.legs=[{t:'go',z:wp},{t:'exec',z:site}]});
  if(GB.pa&&us.length){const me=gbColor(gbMe()),lead=gbColor((GB.bots.find(b=>b.ally&&!b.dead)||{id:0}).id);lg(lead+': '+me+', '+SAY[roles[us.length%roles.length]]+'! ('+name+')')}}}
 
+// ===== change of plan, trading, flash then push (fire and smoke below still come first) =====
+{const base=gbT;gbT=function(eb){const r=base(eb),ta=BG.ta,K=GBS.know,me=N.p;if(!r||!ta||ta.dead||!GBS.Z||!GSP||GB.zm||r.st=='engage'||(GB.pa&&BG.ord))return r;
+ const side=GB.bots.filter(b=>!!b.ally===!!GB.pa),team=side.filter(b=>!b.dead),mates=team.filter(b=>b!==GB.cur),d2=(b,p)=>Math.hypot(b.N.p[0]-p[0],b.N.p[2]-p[2]);
+ const fz=GBS.Z[GBS.foeZ].c,ct=Math.hypot(fz[0]-GSP.t.x,fz[1]-GSP.t.z)<Math.hypot(fz[0]-GSP.c.x,fz[1]-GSP.c.z),key=GB.pa?'rpA':'rpE';
+ if(side.length>1&&team.length*2<=side.length&&GB[key]!==VROUND&&MCD_CENTRE('A')&&MCD_CENTRE('B')){GB[key]=VROUND;
+  const lab=GBS.call&&GBS.call.round===VROUND?GBS.call.lab:null,S=ct?lab||'A':lab=='A'?'B':lab=='B'?'A':Math.random()<.5?'A':'B',c=MCD_CENTRE(S),own=ct?GSP.c:GSP.t;
+  const x=ct?(c[0]+own.x)/2:c[0],y=ct?(c[2]+own.z)/2:c[2],z=GBS.Z.reduce((b,q,i)=>Math.hypot(q.c[0]-x,q.c[1]-y)<Math.hypot(GBS.Z[b].c[0]-x,GBS.Z[b].c[1]-y)?i:b,0);
+  for(const b of team){const t=b.BG&&b.BG.ta;if(t){t.legs=[{t:'go',z}];t.li=0;t.hold=null;t.arr=0;t.camper=false}}
+  if(GB.pa)lg('Team mate: '+(ct?'Fall back toward '+S+'!':'Switch to '+S+'!'))}
+ if(K&&K.p&&K.src=='trade'&&tk-K.t<80){const d=Math.hypot(K.p[0]-me[0],K.p[2]-me[2]);
+  if(d>2&&d<30&&mates.every(b=>d2(b,K.p)>=d)){const w=gbTo(K.p);if(w)return{st:'chase',step:w,aim:[K.p[0],K.p[1]+1.4,K.p[2]],walk:0,kp:K.p}}}
+ if(!ct&&r.step&&!BG.np&&BG.nd&&BG.nd.fl>0&&BG.fpr!==VROUND)for(const S of['A','B']){const c=MCD_CENTRE(S);if(!c)continue;const d=Math.hypot(c[0]-me[0],c[2]-me[2]);
+  if(d>12&&d<22&&mates.some(b=>d2(b,me)<10)){BG.nd.fl--;gunBotNade('nade_flash',c[0],c[1]+1,c[2]);if(BG.np)BG.fpr=VROUND;break}}
+ return r}}
 // ===== smoke: never walk into it, back out if inside, otherwise watch it from outside =====
 {const base=gbT;gbT=function(eb){const r=base(eb);if(!r||!BG.ta||r.st=='engage')return r;const me=N.p;
  for(const c of SMK){if(c.r<1||Math.abs(me[1]+1.6-c.p[1])>4)continue;const dx=me[0]-c.p[0],dz=me[2]-c.p[2],d=Math.hypot(dx,dz)||.01,R=c.r+1,aim=[c.p[0],eb[1]-.2,c.p[2]];
   if(d<R)return{st:'route',step:[c.p[0]+dx/d*(R+2),c.p[2]+dz/d*(R+2),me[1]],aim,walk:0,kp:r.kp};
   if(r.step){const ux=r.step[0]-me[0],uz=r.step[1]-me[2],l=Math.hypot(ux,uz)||1,a=Math.min(3,Math.max(0,-(dx*ux+dz*uz)/l));if(Math.hypot(dx+ux/l*a,dz+uz/l*a)<R)return{st:'hold',step:null,aim,walk:1,kp:r.kp}}}
+ return r}}
+
+// ===== fire: get out of it, never walk into it =====
+{const base=gbT;gbT=function(eb){const r=base(eb);if(!r||!BG.ta||!FIRES.length)return r;const me=N.p,hot=(x,z)=>fireIn(N,[x,me[1],z]),aim=r.aim||(r.kp&&[r.kp[0],r.kp[1]+1.4,r.kp[2]]);
+ if(hot(me[0],me[2])){for(const d of[3,5])for(let i=0;i<8;i++){const x=me[0]+Math.cos(i*.785)*d,z=me[2]+Math.sin(i*.785)*d;if(!hot(x,z)&&!col([x,me[1]+1.05,z],.3,1.8))return{st:'route',step:[x,z,me[1]],aim,walk:0,kp:r.kp}}return r}
+ if(r.step){const ux=r.step[0]-me[0],uz=r.step[1]-me[2],l=Math.hypot(ux,uz)||1;for(const d of[1,2,3])if(hot(me[0]+ux/l*d,me[2]+uz/l*d))return{st:'hold',step:null,aim,walk:1,kp:r.kp}}
+ return r}}
+// ===== bot grenades: none at home or near a team mate; a molotov to clog the lane an enemy is coming down =====
+{const b0=gunBotNade;gunBotNade=function(k,x,y,z){if(BG.np)return;
+ if(k!='nade_smoke'&&GSP&&GBS.Z){const me=N.p,f=GBS.Z[GBS.foeZ].c,own=Math.hypot(f[0]-GSP.t.x,f[1]-GSP.t.z)<Math.hypot(f[0]-GSP.c.x,f[1]-GSP.c.z)?GSP.c:GSP.t;
+  if(Math.hypot(me[0]-own.x,me[2]-own.z)<18||Math.hypot(x-own.x,z-own.z)<14||Math.hypot(x-me[0],z-me[2])<8||GB.bots.some(b=>!b.dead&&!!b.ally===!!GB.pa&&b!==GB.cur&&Math.hypot(b.N.p[0]-x,b.N.p[2]-z)<5)){const n={nade_flash:'fl',nade_he:'he'}[k];if(n&&BG.nd)BG.nd[n]++;return}}
+ return b0(k,x,y,z)}}
+{const base=gbT;gbT=function(eb){const r=base(eb),K=GBS.know,me=N.p;
+ if(r&&BG.ta&&K&&K.p&&tk-K.t<60&&BG.mo!==VROUND&&!(tk<GB.moT&&GB.moT-tk<=200)){const d=Math.hypot(K.p[0]-me[0],K.p[2]-me[2]);
+  if(d>12&&d<28){const before=!!BG.np;gunBotNade('nade_molotov',me[0]+(K.p[0]-me[0])*.75,K.p[1],me[2]+(K.p[2]-me[2])*.75);if(!before&&BG.np){BG.mo=VROUND;GB.moT=tk+200}}}
  return r}}
 </script>
 </body></html>
