@@ -2529,7 +2529,7 @@ function gunFire(k,L,eye,hand){const g=GUNS[k];if(fight&&rd.st!='fight')return 1
   {const bodies=xs.filter(e=>e.m>0&&tr.stop>=e.t).map(e=>({t:e.t,x:e}));if(ok)bodies.push({t,n:1});bodies.sort((a,c)=>a.t-c.t);
    let f=1;for(const bd of bodies.slice(0,5)){if(bd.n){const z=gunZone(N,N.rot,at(D,t));tot+=gunDmg(g,z,'n')*pm*f;if(!zb2||z.m>zb2.m)zb2=z}else{const m0=bd.x.m;bd.x.m=m0*f;gbShot(bd.x,D,at,g);bd.x.m=m0}f*=GBPEN}   // the bullet goes on through a body, 40% weaker after each one
    if(bodies.length){d=tr.stop;let j=0;for(const bd of bodies.slice(0,2)){gunBloodSpray(at(D,bd.t+.12),D,Math.max(2,Math.round((4+Math.min(11,g.dmg*1.3*Math.pow(GBPEN,j)))/Math.sqrt(g.pel||1))));j++}}else if(tr.hit&&i<3)gunP(at(D,Math.max(0,d-.05)),[.7,.7,.7],4,.05,.04)}
-  if(i==0)d0=d;if(i<2)for(let q=2.5;q<d;q+=3)gunP(at(D,q),[1,.95,.6],1,.003,.002)}
+  if(i<3&&window.MCD_TR)MCD_TR(eye,D,1,d);if(i==0)d0=d;if(i<2)for(let q=2.5;q<d;q+=3)gunP(at(D,q),[1,.95,.6],1,.003,.002)}
  gunFlush();if(window.gbApply)gbApply(g);if(tot>0){N.inv=0;N.ld=0;hit(tot,0,0,L,zb2&&zb2.n?zb2.n:g.n,false)}
  zEv({t:'gs',k,x:+eye[0].toFixed(2),y:+eye[1].toFixed(2),z:+eye[2].toFixed(2),dx:+L[0].toFixed(3),dy:+L[1].toFixed(3),dz:+L[2].toFixed(3),d:+d0.toFixed(1)});
  return 1}
@@ -2654,7 +2654,7 @@ function gunBotTick(){
   const[still,run]=SPREAD[k]||[8,120],move=Math.min(1,Math.hypot(N.v[0],N.v[2])/.2),human=([20,16,12,9,6,4][gd]||9)*Math.max(.35,1-(tk-BG.ls)/50);
   const sp=(still+bloomShot(BG.bl||(BG.bl={}),k,g.rate)+run*.2*move+human)/1000,D=D0.map(x=>x+(Math.random()+Math.random()-1)*1.6*sp),dl=Math.hypot(...D);D[0]/=dl;D[1]/=dl;D[2]/=dl;
   (GB.trails=GB.trails||[]).push({f:eb.slice(),d:D.slice(),a:mine,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();
-  if(BG.rp)P.p=BG.rp;const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),pm=t>=0&&t<=120?(!bl||bl.t>=t?1:gunPen(eb,D,t,g)):0,ok=pm>0,d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];
+  if(BG.rp)P.p=BG.rp;const t=rayBox(eb,D,P.p,.05,P.hh),bl=blockRay(eb,D,120),pm=t>=0&&t<=120?(!bl||bl.t>=t?1:gunPen(eb,D,t,g)):0,ok=pm>0,d=ok?t:bl?bl.t:120,at=q=>[eb[0]+D[0]*q,eb[1]+D[1]*q,eb[2]+D[2]*q];if(window.MCD_TR)MCD_TR(eb,D,0,d);
   gunBotSnd('gf_'+k,N.p);gunP(at(.9),[1,.8,.3],9,.07,.035);gunP(at(1.1),[1,.45,.1],5,.04,.025);gunP(at(d),[1,.7,.3],7,.09,.04);for(let q=2.5;q<d;q+=GB.on?12:4)gunP(at(q),[1,.95,.6],1,.003,.002);
   if(ok){const z=gunZone(P,yaw+Math.PI,[eb[0]+D[0]*t,eb[1]+D[1]*t,eb[2]+D[2]*t]);P.inv=0;P.ld=0;hurtP(gunDmg(g,z,'p')*pm,z.n||g.n,N.p,0)}if(BG.rp)P.p=NOWHERE.slice();}
  if(!blind&&!tac&&BG.esc<=0&&GBS.w&&!GTR&&BG.fl!==undefined&&dist>9){const lat=(N.p[0]-P.p[0])*GBS.w[0]+(N.p[2]-P.p[2])*GBS.w[1],er=BG.fl-lat;   // formation: walk sideways to your own place in the line
@@ -3249,7 +3249,7 @@ function campSpot(zid,tow){const C=GBS.Z[zid].cells,L=[];for(let k=0;k<40;k++){c
 function gbSame(){return !!GB.zm||gbOnTeams().op==GT}
 function gbFoe(){const o=mpOpp&&mpOpp.presence;return !!(online&&GB.bm&&o&&!o.dw&&!gbSame())}
 function gbRoster(){const R=[[],[]],put=(t,r)=>R[t==2?1:0].push(r);
- if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:!GB.down,me:1});if(o)put(gbSame()?m0:3-m0,{n:gbColor(-3-gbMe()),a:!o.dw});put(GB.zm?2:3-m0,{n:GB.zm?'Zombies':'Bots',cnt:GB.zN,alv:al,a:al>0})}
+ if(online&&GB.co){const o=mpOpp&&mpOpp.presence,al=GB.bots.filter(b=>!b.dead).length;const m0=GB.zm?1:gbOnTeams().me;put(m0,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:!GB.down,me:1,id:mpRole==2?'G':'P'});if(o)put(gbSame()?m0:3-m0,{n:gbColor(-3-gbMe()),a:!o.dw,id:mpRole==2?'P':'G'});if(GB.zm)put(2,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0});else for(const b of GB.bots)put(b.ally?m0:3-m0,{n:gbColor(b.id),id:'b'+b.id,a:!b.dead})}
  else if(online){const o=mpOpp&&mpOpp.presence,tt=gbOnTeams();put(tt.me,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:PHP>0,me:1});if(o)put(tt.op,{n:gbColor(-3-gbMe()),a:1})}
  else{put(GT,{n:(GB.zm?'You':gbColor(gbMe())+' (you)'),a:PHP>0,me:1,id:'P'});const bt=3-GT;
   if(gm=='gun'&&GB.zm){const al=GB.bots.filter(b=>!b.dead).length;put(bt,{n:'Zombies',cnt:GB.zN,alv:al,a:al>0})}
@@ -3262,14 +3262,14 @@ function gbHud(){if(REP.on||!fight)return;const w=innerWidth,h=innerHeight;
  g2.fillStyle='rgba(0,0,0,.7)';g2.fillRect(x,py,pw,rows*rh+8);g2.textAlign='left';g2.font=Math.max(7,Math.min(13,rh-2))+'px MCF,Menlo,monospace';let y=py+rh;
  const line=(n,k,d,c)=>{g2.fillStyle=c;g2.fillText(n,x+12,y);g2.fillText(k,x+pw-120,y);g2.fillText(d,x+pw-60,y);y+=rh};
  line('Name','Kills','Deaths','#9aa7b4');
- R.forEach((L,t)=>{line('Team '+(t+1),'','',t?'#ff7a7a':'#7aa8ff');for(const r of [...L].sort((a,b)=>((FRAGS.get(b.id)||{}).k||0)-((FRAGS.get(a.id)||{}).k||0))){let q=FRAGS.get(r.id)||{k:0,d:0};if(r.cnt)q=[...FRAGS].reduce((a,[i,v])=>i[0]=='b'?{k:a.k+v.k,d:a.d+v.d}:a,{k:0,d:0});const none=online;line(r.n+(r.cnt?' x'+r.cnt:'')+(r.a?'':' (out)'),none?'-':q.k,none?'-':q.d,r.me?'#ffd24a':r.a?'#fff':'#777')}});
+ R.forEach((L,t)=>{line('Team '+(t+1),'','',t?'#ff7a7a':'#7aa8ff');for(const r of [...L].sort((a,b)=>((FRAGS.get(b.id)||{}).k||0)-((FRAGS.get(a.id)||{}).k||0))){let q=FRAGS.get(r.id)||{k:0,d:0};if(r.cnt)q=[...FRAGS].reduce((a,[i,v])=>i[0]=='b'?{k:a.k+v.k,d:a.d+v.d}:a,{k:0,d:0});const none=0;line(r.n+(r.cnt?' x'+r.cnt:'')+(r.a?'':' (out)'),none?'-':q.k,none?'-':q.d,r.me?'#ffd24a':r.a?'#fff':'#777')}});
  if(GTAC&&GBS.Z)gbMiniDraw(w,h)}
 var FRAGS=new Map();
 // ---- hooks
 {const _pp=pop;pop=function(w,tag){const r=_pp(w,tag);if(r&&w=='p'&&GB.tot>0&&OH==null){OH='totem';GB.tot--;imgRev++}return r}}
 {const _er=endRound;GB.erOrig=_er;endRound=function(w){if(online&&GB.co)return gbCoEndRound(w);if(w=='you'&&GB.on&&rd.st=='fight'){if(!GB.pDead){GB.pDead=1;GB.k++;if(BG.ta)BG.ta.dead=1;gbAlert([N.p[0],N.p[1],N.p[2]]);gbPark();lg('Bot 1 eliminated')}if(GB.bots.every(b=>b.dead||b.ally))return _er(w);return}_er(w)}}
 {const _bp=botAI;botAI=function(){if(gm=='gun'&&!online){gbPre();if(GB.on){if(GB.pDead)gbPark();else _bp();gbTick();return}}return _bp()}}
-{const _gf=gunFire;gunFire=function(k,L,eye,hand){gbHear(eye,48,'shot');return _gf(k,L,eye,hand)}}
+{const _gf=gunFire;gunFire=function(k,L,eye,hand){const a0=GN.a[k],res=_gf(k,L,eye,hand);if(GN.a[k]<a0)gbHear(eye,48,'shot');return res}}
 {const _rr4=resetRound;resetRound=function(f){_rr4(f);gbReset(f)}}
 {const _sg=setupMode;setupMode=function(){_sg();if(!fight)gbReset(1)}}
 {const _nb=nadeBoom;nadeBoom=function(g){_nb(g);if(g.k=='nade_he'&&!g.gh)gbExplode(g.p.slice())}}
@@ -3314,7 +3314,7 @@ function gbField(node){const c=GBS.fc;if(c.has(node)){const v=c.get(node);c.dele
  const G=gbGraph(),i=G.idx[node];let t=G.tab.get(i);if(!t){t=gbComp(G,[i]);if(i>=0&&G.tab.size<G.cap)G.tab.set(i,t)}
  const f=gbDense(G,t);f[node]=0;c.set(node,f);if(c.size>Math.max(12,Math.floor(50e6/G.idx.length)))c.delete(c.keys().next().value);return f}
 // fill the whole table a few milliseconds at a time (capped near 120 MB; the rest is worked out when first needed)
-function gbRoute(node){const PT=window.MCD_PATHS&&MCD_PATHS[GMAP];if(!PT||typeof BG=='undefined'||!BG||!GB.cur)return node;let r=BG.rt;
+function gbVia(node){const PT=window.MCD_PATHS&&MCD_PATHS[GMAP];if(!PT||typeof BG=='undefined'||!BG||!GB.cur)return node;let r=BG.rt;
  if(!r||r.t!==node){r=BG.rt={t:node,w:-1};if(Math.random()<.5){const near=p=>{let b=-1,bd=1e9;PT.reg.forEach((g,i)=>{const d=Math.abs(g[0]-p[0])+Math.abs(g[2]-p[2])+4*Math.abs(g[1]-p[1]);if(d<bd){bd=d;b=i}});return b},W=NAV.W,c=(node/NH)|0,a=near(N.p),b=near([((c/W)|0)-NAV.off,node%NH+NY0,c%W-NAV.off]);
    if(!PT.v)PT.v=Uint8Array.from(atob(PT.via),x=>x.charCodeAt(0));const v=PT.v[a*PT.reg.length+b];if(v!==255&&v!==undefined){const g=PT.reg[PT.land[v]];r.w=gunNavNode(g[0],g[1],g[2]);r.p=g}}}
  if(r.w>=0&&Math.hypot(N.p[0]-r.p[0],N.p[2]-r.p[2])<5)r.w=-1;return r.w>=0?r.w:node}
@@ -3399,7 +3399,7 @@ function gbT(eb){const ta=BG.ta;if(!ta||ta.dead||!GBS.Z||GBS.nav!==NAV)return nu
   const w=vd>7?gbTo(P.p):null;return{st:'chase',step:w,aim:[P.p[0],P.p[1]+1.4,P.p[2]],walk:1,kp:K.p,jig:1}}
  if(!gbMayCamp(ta)&&ta.swept!==GBS.planAt&&tk-(GBS.planAt||0)>(ta.play?900:300)+(ta.id%6)*25&&!(K.p&&tk-K.t<60)){const Q=K.p&&tk-K.t<200?K.p:null,F=GBS.Z[GBS.foeZ];let w=Q?gbTo(Q):F?gbGo(F.anchor):null;if(!w&&Q&&Math.hypot(Q[0]-me[0],Q[2]-me[2])>2)w=[Q[0],Q[2],Q[1]];
   if(w){const A=Q?[Q[0],Q[2]]:gbNodeXZ(F.anchor);if(Math.hypot(A[0]-me[0],A[1]-me[2])<3.2)w=null}
-  if(w){const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return{st:'chase',step:w,aim:[me[0]+ux/l*8,eb[1]-.15,me[2]+uz/l*8],walk:0,kp:[P.p[0],P.p[1],P.p[2]]}}
+  if(w){const ux=w[0]-me[0],uz=w[1]-me[2],l=Math.hypot(ux,uz)||1;return{st:'chase',step:w,aim:[me[0]+ux/l*8,eb[1]-.15,me[2]+uz/l*8],walk:0,kp:Q}}
   ta.swept=GBS.planAt;ta.li=ta.legs.length;ta.hold=null;ta.arr=0}   // got there (or no way there): search the other zones from now on
  const hasK=K.p&&tk-K.t<GBMEM&&(K.by===ta.id||tk>=(K.s??K.t)+8),dk=hasK?Math.hypot(K.p[0]-me[0],K.p[2]-me[2]):1e9;
  if(ta.role=='lurk'&&!ta.go&&(GBS.contact||hasK)){ta.go=1;ta.goT=tk+50}
@@ -3564,7 +3564,7 @@ function gbCfgCheck(){if(!online||gm!='gun'||!fight)return;const c=gbCfg();if(c!
 {const _t7=tick;tick=function(){if(rd.st!='fight')GB.ft=tk+100;_t7()}}
 {const _mp3=mpPres;mpPres=function(){const o=_mp3();o.gh=window.GB&&GB.pc?1:0;return o}}
 {const _hp=hurtP;hurtP=function(d,tag,from,kb){if(GB.down)return;return _hp(d,tag,from,kb)}}
-{const _gf3=gunFire;gunFire=function(k,L,eye,hand){(GB.trails=GB.trails||[]).push({f:eye.slice(),d:L.slice(),a:true,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift();return _gf3(k,L,eye,hand)}}
+{const _gf3=gunFire;gunFire=function(k,L,eye,hand){const a0=GN.a[k],res=_gf3(k,L,eye,hand);if(GN.a[k]<a0){(GB.trails=GB.trails||[]).push({f:eye.slice(),d:L.slice(),a:true,t:tk,s:new Set()});if(GB.trails.length>20)GB.trails.shift()}return res}}
 {const _gf2=gunFire;gunFire=function(k,L,eye,hand){if(GB.down)return;return _gf2(k,L,eye,hand)}}
 // ---- menu: the zombie toggle and your vote (online)
 function gbMenuO(){const t=$('ozt');if(!t)return;const on=online?gbOnZM():GZM,lk=online&&gbOnZM(),ot=$('otm');if(ot)ot.style.display=on?'none':'';{const g=$('gbn');if(g)g.disabled=!!GZM}{const z=$('ozn');if(z)z.disabled=lk}{const z=$('gzn');if(z)z.disabled=lk}   // zombie mode: no team to pick, no bot count, and in an online room the zombie count is locked
@@ -5258,7 +5258,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
     if (!r || r.st == 'engage') return r;
     const H = BG.help;
     if (H && tk < H.u && Math.hypot(H.p[0] - N.p[0], H.p[2] - N.p[2]) > 4) {
-      const n = gunNavNode(H.p[0], H.p[1], H.p[2]), st = n >= 0 ? gbGo(gbRoute(n)) : null;
+      const n = gunNavNode(H.p[0], H.p[1], H.p[2]), st = n >= 0 ? gbGo(gbVia(n)) : null;
       if (st) return Object.assign({}, r, { step: st, st: 'go', aim: [H.p[0], H.p[1] + 1.2, H.p[2]] });
     }
     if (r.st != 'hold' && r.aim) {
@@ -5902,10 +5902,10 @@ const sideNow=()=>!!(GB.cur&&GB.cur.BG===BG&&GB.cur.ally);
 losRay=function(o,d,t){if(t<0)return t;const c=[0,1,2].map(i=>Math.floor(o[i])),st=d.map(v=>v>0?1:-1),dl=d.map(v=>v?Math.abs(1/v):1/0),m=[0,1,2].map(i=>d[i]?(d[i]>0?c[i]+1-o[i]:o[i]-c[i])*dl[i]:1/0);
  for(;;){const a=m[0]<m[1]?(m[0]<m[2]?0:2):(m[1]<m[2]?1:2);if(m[a]>t-.2)return t;c[a]+=st[a];m[a]+=dl[a];if(B.has(c[0]+','+c[1]+','+c[2]))return -1}};
 
-var HOP=null;function gbHop(){const d=window.MCD_HOPS&&MCD_HOPS[GMAP||'dust2'],G=gbGraph();if(!d)return null;if(G.hop!==undefined)return G.hop;G.hop=null;
+var HOP=null,HOPC={};function gbHop(){const d=window.MCD_HOPS&&MCD_HOPS[GMAP||'dust2'],G=gbGraph();if(!d)return null;if(G.hop!==undefined)return G.hop;const C=HOPC[GMAP||'dust2'];if(C&&C.n==G.ids.length)return G.hop=C.h;G.hop=null;
  let h=0;const W=NAV.W,at=new Map();for(let i=0;i<d.n&&G.ids.length==d.n;i++){const u=G.ids[i],y=u%NH+NY0,c=(u/NH)|0,cx=(c/W)|0,cz=c%W;let m=0;for(const[dx,dz]of GDIR){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=W||z>=W)continue;for(const q of NAV.ys[x*W+z]||[])if(q>=y-3&&q<=y+1&&navGo(cx-NAV.off,cz-NAV.off,y,dx,dz,q,0)&&m++<15)h=(h*31+G.idx[(x*W+z)*NH+q-NY0]+1)|0}}
  if(h!==d.h){console.warn('path file does not match this map');return null}
- new Response(new Blob([Uint8Array.from(atob(d.t),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(b=>G.hop={t:new Uint8Array(b),rep:d.reps.map(i=>gbNodeXZ(G.ids[i]))});return null}
+ new Response(new Blob([Uint8Array.from(atob(d.t),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(b=>{G.hop={t:new Uint8Array(b),rep:d.reps.map(i=>gbNodeXZ(G.ids[i]))};HOPC[GMAP||'dust2']={n:G.ids.length,h:G.hop}});return null}
 function gbGo(node){const H=gbHop(),G=gbGraph();if(H){const g=gbNodeXZ(node),me=gunNavNode(...N.p);if(me>=0&&Math.hypot(g[0]-N.p[0],g[1]-N.p[2])>12&&!(tk<BG.exact)){
  let j=-1,bd=1e9;H.rep.forEach((r,i)=>{const e=Math.abs(r[0]-g[0])+Math.abs(r[1]-g[1])+4*Math.abs(r[2]-g[2]);if(e<bd){bd=e;j=i}});
  const p=j*G.ids.length+G.idx[me],c=(H.t[p>>1]>>(p&1?4:0))&15;if(c<8){const[x,z,y]=gbNodeXZ(me),[dx,dz]=GDIR[c];let q=null;for(const v of NAV.ys[(x+dx-.5+NAV.off)*NAV.W+z+dz-.5+NAV.off]||[])if(v>=y-3&&v<=y+1&&(q===null||Math.abs(v-y)<Math.abs(q-y)))q=v;
@@ -6144,8 +6144,8 @@ gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
 // ===== smoke: never walk into it, back out if inside, otherwise watch it from outside =====
 {const base=gbT;gbT=function(eb){const r=base(eb);if(!r||!BG.ta||r.st=='engage')return r;const me=N.p;
  for(const c of SMK){if(c.r<1||Math.abs(me[1]+1.6-c.p[1])>4)continue;const dx=me[0]-c.p[0],dz=me[2]-c.p[2],d=Math.hypot(dx,dz)||.01,R=c.r+1,aim=[c.p[0],eb[1]-.2,c.p[2]];
-  if(d<R)return{st:'route',step:[c.p[0]+dx/d*(R+2),c.p[2]+dz/d*(R+2),me[1]],aim,walk:0,kp:r.kp};
-  if(r.step){const ux=r.step[0]-me[0],uz=r.step[1]-me[2],l=Math.hypot(ux,uz)||1,a=Math.min(3,Math.max(0,-(dx*ux+dz*uz)/l));if(Math.hypot(dx+ux/l*a,dz+uz/l*a)<R)return{st:'hold',step:null,aim,walk:1,kp:r.kp}}}
+  if(d<R&&!(window.MCD_PUSH&&MCD_PUSH(c)))return{st:'route',step:[c.p[0]+dx/d*(R+2),c.p[2]+dz/d*(R+2),me[1]],aim,walk:0,kp:r.kp};
+  if(r.step){const ux=r.step[0]-me[0],uz=r.step[1]-me[2],l=Math.hypot(ux,uz)||1,a=Math.min(3,Math.max(0,-(dx*ux+dz*uz)/l));if(Math.hypot(dx+ux/l*a,dz+uz/l*a)<R&&!(window.MCD_PUSH&&MCD_PUSH(c)))return{st:'hold',step:null,aim,walk:1,kp:r.kp}}}
  return r}}
 
 // ===== fire: get out of it, never walk into it =====
@@ -6162,5 +6162,68 @@ gbPlan=function(){base();const Z=GBS.Z;if(!Z||!GSP||GB.zm)return;
  if(r&&BG.ta&&K&&K.p&&tk-K.t<60&&BG.mo!==VROUND&&!(tk<GB.moT&&GB.moT-tk<=200)){const d=Math.hypot(K.p[0]-me[0],K.p[2]-me[2]);
   if(d>12&&d<28){const before=!!BG.np;gunBotNade('nade_molotov',me[0]+(K.p[0]-me[0])*.75,K.p[1],me[2]+(K.p[2]-me[2])*.75);if(!before&&BG.np){BG.mo=VROUND;GB.moT=tk+200}}}
  return r}}
+</script>
+<script id="mcd-fix2">
+{ // tracers and impact sparks: thin, short-lived, starting below and beside the eye
+const TR=[],geo=new T.BoxGeometry(1,1,1);
+window.MCD_TR=(f,d,mine,L)=>{if(!(L>2))return;const at=q=>[f[0]+d[0]*q,f[1]+d[1]*q,f[2]+d[2]*q],a=at(1.5),b=at(L);if(mine){a[1]-=.28;a[0]+=Math.cos(yaw)*.22;a[2]-=Math.sin(yaw)*.22}
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:mine?0xffe070:0xff8a40,transparent:true,opacity:.85,depthWrite:false})),A=new T.Vector3(...a),V=new T.Vector3(...b);m.position.copy(A).lerp(V,.5);m.lookAt(V);m.scale.set(.03,.03,A.distanceTo(V));S.add(m);TR.push({m,t:performance.now()});
+ if(TR.length>60){const e=TR.shift();S.remove(e.m);e.m.material.dispose()}
+ if(L<119&&Math.abs(L-35)>.01){gunP(at(L-.1),[1,.75,.25],mine?9:4,.07,.06);gunP(at(L-.1),[.65,.6,.5],mine?7:3,.04,.03)}
+ if(mine)for(let q=5;q<L-2;q+=6)gunP(at(q),[1,.95,.65],2,.012,.004)};
+const z0=zFrame;zFrame=function(dt,t){const n=performance.now();for(let i=TR.length-1;i>=0;i--){const e=TR[i],a=(n-e.t)/220;if(a>=1){S.remove(e.m);e.m.material.dispose();TR.splice(i,1)}else e.m.material.opacity=.85*(1-a)}z0(dt,t)}}
+
+// the bot map was built with the spawn cage up: rebuild it once the cage opens, so the path file matches
+{const c0=cageFree;cageFree=function(){const had=CGK.length;c0();if(had&&gm=='gun'){NAV=null;GNV.goal=-1;GBS.Z=null;GBS.planned=0;GBS.fc.clear()}}}
+
+{ // smoke: who got through alive, and when a bot may push
+window.MCD_PUSH=c=>{const s=GB.pa?'A':'E',ta=BG.ta;if(c['ok'+s])return true;if(!ta||gbMayCamp(ta))return false;
+ const d=Math.hypot(N.p[0]-c.p[0],N.p[2]-c.p[2]);if(d>c.r+10)return false;if(c['at'+s]===undefined)c['at'+s]=tk;
+ if(!c['nade'+s]&&BG.nd&&!BG.np&&d>c.r+2){const k=BG.nd.he>0?'he':BG.nd.fl>0?'fl':null;if(k){BG.nd[k]--;gunBotNade(k=='he'?'nade_he':'nade_flash',c.p[0],c.p[1]+.5,c.p[2]);if(BG.np)c['nade'+s]=tk}}
+ return c['nade'+s]?tk-c['nade'+s]>30:tk-c['at'+s]>80};
+const t0=tick;tick=function(){t0();if(gm!='gun'||!SMK.length)return;
+ const U=[['P',P.p,1,PHP>0&&!GB.down],['N',N.p,0,BHP>0&&!GB.pDead],...GB.bots.map(b=>[b,b.N.p,b.ally?1:0,!b.dead])];
+ for(const c of SMK){if(c.r<1)continue;const R=c.in||(c.in=new Map());for(const[k,p,ally,up]of U){if(!up)continue;const inside=Math.hypot(p[0]-c.p[0],p[2]-c.p[2])<c.r-.3&&Math.abs(p[1]+1.6-c.p[1])<4,q=R.get(k);
+  if(inside){if(!q)R.set(k,[p[0],p[2]])}else if(q){if(Math.hypot(p[0]-q[0],p[2]-q[1])>c.r)c['ok'+(ally?'A':'E')]=1;R.delete(k)}}}};
+const g0=gunBotTick;gunBotTick=function(){
+ if(rd.st=='fight'){const eb=[N.p[0],N.p[1]+1.62,N.p[2]],ta=BG.ta,
+  open=p=>{const v=[p[0]-eb[0],p[1]-eb[1],p[2]-eb[2]],d=Math.hypot(...v)||1;return d<45&&losRay(eb,v.map(x=>x/d),d)>=0};
+  // spray: at where the enemy was last seen before the smoke, or at gunfire coming out of one
+  if(SMK.length&&!(BG.sm&&tk<BG.sm.u+40)){let p=null;const Q=BG.trk;
+   if(Q&&tk-Q.t<60)p=[Q.p[0],Q.p[1]+1.1,Q.p[2]];
+   if(!p||!gunSmoke(eb,p)){p=null;const mine=!!(GB.cur&&GB.cur.ally),r=(GB.trails||[]).find(r=>r.a!==mine&&tk-r.t<10&&gunSmoke(eb,r.f));if(r)p=[r.f[0]+Math.random()-.5,r.f[1]-.5,r.f[2]+Math.random()-.5]}
+   if(p&&gunSmoke(eb,p)&&open(p))BG.sm={p,u:tk+14}}
+  // T mid camper: smoke the whole door, or flash the far side of it
+  if(ta&&ta.tMid&&!BG.np&&BG.nd&&NAV){const key='door'+(GB.pa?'A':'E'),d=Math.hypot(12.5-N.p[0],1.5-N.p[2]),ys=NAV.ys[(12+NAV.off)*NAV.W+1+NAV.off];
+   if(GB[key]!==VROUND&&d>8&&d<30&&ys&&open([12.5,ys[0]+1.5,1.5])){const y=ys[0];
+    if(BG.nd.sm>0&&(Math.random()<.65||!(BG.nd.fl>0))){BG.nd.sm--;gunBotNade('nade_smoke',12.5,y+.5,1.5)}else if(BG.nd.fl>0){BG.nd.fl--;gunBotNade('nade_flash',12.5,y+2,1.5-6*(Math.sign(N.p[2]-1.5)||1))}
+    if(BG.np)GB[key]=VROUND}}}
+ return g0()};
+const r0=resetRound;resetRound=function(f){BG.sm=null;for(const b of GB.bots)if(b.BG)b.BG.sm=null;return r0(f)}}
+
+// one camper at mid, everyone else splits between A and B
+{const p0=gbPlan;gbPlan=function(){p0();const Z=GBS.Z;if(!Z||!GSP||GB.zm||(GMAP&&GMAP!='dust2'))return;
+ const us=GB.pa?[]:[BG];for(const b of GB.bots)if(!b.dead&&!!b.ally===!!GB.pa)us.push(b.BG);
+ const L=us.filter(g=>g&&g.ta&&g.ta.play);if(L.length<2||!L.some(g=>g.ta.play[1]=='M'))return;
+ const f=Z[GBS.foeZ].c,ct=Math.hypot(f[0]-GSP.t.x,f[1]-GSP.t.z)<Math.hypot(f[0]-GSP.c.x,f[1]-GSP.c.z),own=ct?GSP.c:GSP.t,s=Math.sign(own.z-1.5)||1;
+ const zone=(x,z)=>Z.reduce((b,q,i)=>Math.hypot(q.c[0]-x,q.c[1]-z)<Math.hypot(Z[b].c[0]-x,Z[b].c[1]-z)?i:b,0),hold=z=>({t:'hold',z,wait:1e9,fixed:1});
+ const set=(g,play,legs,camp)=>Object.assign(g.ta,{play,legs,li:0,hold:null,arr:0,camper:camp,tMid:false});
+ const cam=L.find(g=>g.ta.play=='gM')||L[L.length-1];set(cam,'gM',[hold(zone(12.5,(s>0?10:-7)+4*s))],true);
+ cam.ta.tMid=!ct;cam.nd=Object.assign({he:1,fl:1},cam.nd);cam.nd.sm=Math.max(1,cam.nd.sm||0);
+ let i=0;for(const g of L){if(g===cam)continue;const S2=i++%2?'B':'A',c=MCD_CENTRE(S2);if(!c)continue;
+  set(g,(ct?'g':'l')+S2,ct?[hold(zone((own.x+c[0])/2,(own.z+c[2])/2))]:[{t:'exec',z:zone(c[0],c[2])}],ct)}}}
+
+{ // online scoreboard: the host counts, the guest receives
+let byG=0,gDw=0,lastG=null,lastP=null;
+const add=(id,k,d)=>{const e=FRAGS.get(id)||{k:0,d:0};e.k+=k;e.d+=d;FRAGS.set(id,e)},host=()=>online&&GB.co&&mpRole==1,who=o=>GB.cur?'b'+GB.cur.id:o;
+const k0=gbKill;gbKill=function(b,tag){const was=b.dead,n=(FRAGS.get('P')||{}).k||0;k0(b,tag);if(byG&&!was&&b.dead){if(((FRAGS.get('P')||{}).k||0)>n)add('P',-1,0);if(gbSame()?!b.ally:b.ally)add('G',1,0)}};
+const h0=hurtP;hurtP=function(d,t){if(host())lastP=t=='fall'||t=='void'?null:who('G');return h0.apply(this,arguments)};
+const s0=GB.gzSend;GB.gzSend=function(d,t,p){lastG=who('P');return s0(d,t,p)};
+const e0=endRound;endRound=function(w){if(host()&&w=='bot'&&!GB.down&&rd.st=='fight'){add('P',0,1);if(lastP&&!(gbSame()&&lastP=='G'))add(lastP,1,0)}return e0(w)};
+const r0=gbOnRecv;gbOnRecv=function(){const o=mpOpp&&mpOpp.presence;byG=1;try{r0()}finally{byG=0}
+ if(!o||!GB.co)return;
+ if(mpRole==2){if(o.sb){FRAGS.clear();for(const[k,v]of o.sb)FRAGS.set(k,v)}}
+ else{if(o.dw&&!gDw){add('G',0,1);const k=lastG||'P';if(!(gbSame()&&k=='P'))add(k,1,0)}gDw=o.dw?1:0}};
+const m0=mpPres;mpPres=function(){const o=m0();if(host())o.sb=[...FRAGS];return o}}
 </script>
 </body></html>
