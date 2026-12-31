@@ -138,6 +138,7 @@ details{margin:8px 0;color:var(--mut)}summary{cursor:pointer;color:var(--fg)}
 <p><button id="ctlx" style="font:inherit;padding:6px 18px;cursor:pointer;background:#2e7d32;color:#fff;border:0;border-radius:6px">Done</button></p>
 </div></div>
 <div id="ldo" style="position:fixed;inset:0;z-index:100;background:#10151c;color:#eef2f6;display:flex;flex-direction:column;align-items:center;justify-content:center;font:16px 'Trebuchet MS',sans-serif"><div id="ldt">Loading textures…</div><div style="width:240px;height:8px;background:#1d242d;border:2px solid #000;margin-top:10px"><div id="ldb" style="height:100%;width:0;background:#2e7d32"></div></div></div><div id="drf"><div id="drh"></div><div id="drc"></div></div><div id="cnx"><div id="cnt"></div><div id="cnbar"><div id="cnbi"></div></div><div id="cns"></div><button id="cnl">Leave</button></div><div id="tt"></div><div id="rpv"><div class="mrow"><button id="rpp">Pause</button><select id="rps" style="font:inherit;background:#10151c;color:#eef2f6;border:1px solid #3b4654;border-radius:6px;padding:5px"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><input type="range" id="rpk" min="0" max="1000" value="0" style="flex:1;min-width:140px"><span id="rpt">0:00</span><button data-cm="0" class="on">Behind you</button><button data-cm="1">Your view</button><button data-cm="2">Orbit</button><button data-cm="3">Bot view</button><button id="rph" class="on">Highlights</button><button id="rpx">Exit</button></div></div><div id="rpe"></div><div id="trm"><div><div><canvas id="tvc" width="192" height="260"></canvas><img id="tvt" alt="" style="display:none;width:144px;image-rendering:pixelated;margin:8px auto 0;background:#1b1b1b;border:2px solid #000"></div><div style="flex:1;min-width:280px;max-width:420px"><h1 style="margin:0 0 6px;font-size:22px">Armour trims</h1><h3>Piece</h3><div class="mrow" id="trps"></div><h3>Pattern</h3><div class="mrow" id="trpg" style="max-height:240px;overflow:auto"></div><h3>Material</h3><div class="mrow" id="trmts"></div><div class="mrow"><button id="tall">Copy to all pieces</button><button id="tclr">Clear all</button><button id="tdone" class="on">Done</button></div><p id="trh" style="font-size:12px;color:var(--mut)"></p></div></div></div>
+<script>addEventListener('keydown',e=>window.MCD_ADMKEY&&MCD_ADMKEY(e),true)</script>
 <script src="mcduels_assets.js" onerror="alert('Put mcduels_assets.js in the same folder as MCDuels.html, with exactly that name.')"></script>
 <script src="mcduels_paths.js"></script>
 <script>/*EARLY*/(function(){
@@ -3034,7 +3035,7 @@ function gunZone(e,rot,hp){const dy=(hp[1]-e.p[1])*(1.8/(e.hh||1.8)),lx=(hp[0]-e
  if(dy>=1.4)return{n:'Headshot',m:1.45,a:'h'};if(dy<.72)return{n:'Leg hit',m:.85,a:'l'};if(Math.abs(lx)>.19)return{n:'Arm hit',m:.9,a:'c'};if(dy>=1&&Math.abs(lx)<.16)return{n:'Heart shot',m:1.2,a:'c'};return{n:null,m:1,a:'c'}}
 window.GAFT=()=>{const f=window.GAF||1;window.GAF=1;return f};
 function gunDmg(g,z,t){let r=0;if(gm=='gun'){const o=t=='p'?{h:AP.h,c:chest=='plate',l:AP.l,b:AP.b}:online?{h:(N.ar===undefined?15:N.ar)&1,c:(N.ar===undefined?15:N.ar)&2,l:(N.ar===undefined?15:N.ar)&4,b:(N.ar===undefined?15:N.ar)&8}:{h:1,c:1,l:1,b:1};
-  const pts=z.a=='h'?(o.h?3:0):z.a=='c'?(o.c?8:0):(o.l?6:0)+(o.b?3:0);r=Math.min(.45,pts*.035);if(g.ar){const f=z.a!='l'&&((t=='p'&&!online)||z.a=='h'&&o.h||z.a=='c'&&o.c)?Math.min(1,g.ar/2):1;window.GAF=f;r=1-f;if(f<1&&window.CS2KV)CS2KV(z.a=='h')}}return g.dmg*Math.pow(g.fo||1,(window.GFD||0)*.105)*(z.n=='Headshot'&&g.hm||z.n=='Leg hit'&&.75||z.m)*(1-r)}
+  const pts=z.a=='h'?(o.h?3:0):z.a=='c'?(o.c?8:0):(o.l?6:0)+(o.b?3:0);r=Math.min(.45,pts*.035);if(g.ar){const f=z.a!='l'&&((t=='p'&&!online)||z.a=='h'&&o.h||z.a=='c'&&o.c)?Math.min(1,g.ar/2):1;window.GAF=f;r=1-f;if(f<1&&window.CS2KV)CS2KV(z.a=='h')}}return (t=='p'&&z.a=='h'&&localStorage.mcdhs=='1'?.25:1)*g.dmg*Math.pow(g.fo||1,(window.GFD||0)*.105)*(z.n=='Headshot'&&g.hm||z.n=='Leg hit'&&.75||z.m)*(1-r)}
 // heavier guns: slower while carried, much slower while aiming; drawing a gun takes time (no instant swap-and-shoot)
 const GWT={m1911:1.1,desert_eagle:1.8,colt_python:1.2,smith_and_wesson_model_29:1.5,heckler_and_koch_mp5:2.5,thompson_submachine_gun:4.9,ak47:4.3,m4a1:3.4,fn_scar:3.5,springfield_m1a:5.1,winchester_model_70:4,barrett_m82:14,remington_870:3.6,spas_12:4.2,aa12:5.2};
 GD.forEach(g=>{g.wt=GWT[g.k.slice(2)]||3});
@@ -4753,6 +4754,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   const PRI_ALL = GPRI.slice(), SEC_ALL = GSEC.slice(), BOT_ALL = BGK.slice();
   window.GUN_ALL = { pri: PRI_ALL, sec: SEC_ALL };
   let menuTab = 'guns';
+  window.MCD_ADMKEY=e=>{if(e.code!='KeyN'||e.repeat||gm!='gun'||!fight||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(ldOpen)return gunLoadoutClose();menuTab='admin';const c=gunCanOpen;gunCanOpen=()=>true;try{(window.MCD_LO||gunLoadoutOpen)();gunLoadoutRender()}finally{gunCanOpen=c}};
   try {
     const q = JSON.parse(localStorage.getItem('mcdad') || '{}');
     if (+q.a >= 0) GBA = Math.min(20, +q.a | 0);
@@ -4852,7 +4854,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
       if (menuTab == 'admin') ldEl.innerHTML = tabs + adminHtml(own);
       else ldEl.insertAdjacentHTML('afterbegin', tabs);
       ldEl.querySelectorAll('button[data-tab]').forEach((b) => (b.onclick = () => { menuTab = b.dataset.tab; gunLoadoutRender(); }));
-      if (menuTab == 'admin') wireAdmin(own);
+      if (menuTab == 'admin') { wireAdmin(own); ldEl.insertAdjacentHTML('beforeend','<p><label><input id="adhs" type="checkbox"> Soft headshots (75% less damage to you)</label></p>'); const h=ldEl.querySelector('#adhs'); h.checked=localStorage.mcdhs=='1'; h.onchange=()=>localStorage.mcdhs=h.checked?'1':'0'; }
     };
   }
 
@@ -6251,7 +6253,7 @@ window.MCD_CONE=(L,sp,pellet)=>{const h=Math.hypot(L[0],L[2])||1,u=[-L[2]/h,0,L[
 const PR={g_desert_eagle:700,g_heckler_and_koch_mp5:1500,g_remington_870:1050,g_ak47:2700,g_m4a1:2900,g_fn_scar:3000,g_barrett_m82:4750,armor:650,nade_he:300,nade_flash:200,nade_smoke:300,nade_molotov:400};
 const NM=['Deagle','MP5','Shotgun','AK-47','M4A1','SCAR','Barrett','Armor','HE','Flash','Smoke','Molotov'],ITEMS=Object.keys(PR),CODES=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'],NADE=['nade_he','nade_flash','nade_smoke','nade_molotov'];
 let pg=0;{const P={"g_cs_elite":300,"g_cs_fiveseven":500,"g_cs_cz75a":500,"g_cs_glock":200,"g_cs_tec9":500,"g_cs_usp_silencer":200,"g_cs_mac10":1050,"g_cs_p90":2350,"g_cs_bizon":1400,"g_cs_mp7":1500,"g_cs_mp9":1250,"g_cs_aug":3300,"g_cs_famas":1950,"g_cs_galilar":1800,"g_cs_m4a4":2900,"g_cs_sg556":3000,"g_cs_m249":5200,"g_cs_negev":1700,"g_cs_sawedoff":1100};for(const k in P){PR[k]=P[k];ITEMS.push(k);NM.push(NAMES[k])}}
-for(const[k,c,n]of[['g_colt_python',600,'R8'],['g_smith_and_wesson_model_29',300,'P250'],['g_thompson_submachine_gun',1200,'UMP-45'],['g_springfield_m1a',5000,'G3SG1'],['g_winchester_model_70',1700,'SSG 08'],['g_spas_12',2000,'XM1014'],['g_aa12',1300,'MAG-7']]){PR[k]=c;ITEMS.push(k);NM.push(n)}
+for(const[k,c,n]of[['g_colt_python',600,'R8'],['g_smith_and_wesson_model_29',300,'P250'],['g_thompson_submachine_gun',1200,'UMP-45'],['g_springfield_m1a',5000,'G3SG1'],['g_winchester_model_70',1700,'SSG 08'],['g_spas_12',2000,'XM1014'],['g_aa12',1300,'MAG-7'],['g_m1911',200,'USP']]){PR[k]=c;ITEMS.push(k);NM.push(n)}
 window.CS2AR=()=>get('P').ar;
 const E=new Map(),LS=[0,0];let paid={},pdead=0,el=null,open=0,rec='';
 const on=()=>gm=='gun'&&fight&&!online&&!GB.zm&&!GZM,get=id=>E.get(id)||E.set(id,{m:800,pri:null,sec:'g_m1911',ar:0,n:{}}).get(id),cap=m=>Math.min(16000,m);
@@ -6289,19 +6291,20 @@ function fill(c){const s=get('P');c.HB.fill(null);c.HB[0]=s.sec;c.HB[1]=s.pri;NA
 function kit(){fill({HB,MI});OH=null;for(const k of[HB[0],HB[1]])if(k)GN.a[k]=GUNS[k].mag;imgRev++}
 let tAt=0;const tog=()=>{const n=performance.now();if(n-tAt<60)return;tAt=n;menu(!open)};
 function menu(v){open=v;if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgba(0,0,0,.85);color:#fff;font:15px monospace;padding:12px 18px;border-radius:8px';document.body.appendChild(el);el.onclick=e=>{const k=e.target.dataset.k;if(k&&buy(get('P'),k)){kit();menu(1)}}}
- el.style.display=v?'block':'none';if(v){const s=get('P');el.innerHTML='<b>Buy: $'+s.m+'</b> (B closes, N next page '+(pg+1)+'/'+Math.ceil(ITEMS.length/12)+')<br>Team says: '+rec+ITEMS.slice(pg*12,pg*12+12).map((k,i)=>'<div data-k="'+k+'" style="cursor:pointer;color:'+(s.m>=PR[k]?'#fff':'#777')+'">['+'1234567890-='[i]+'] '+NM[pg*12+i]+' $'+PR[k]+'</div>').join('')}}
+ el.style.display=v?'block':'none';if(v){const s=get('P');el.innerHTML='<b>Buy: $'+s.m+'</b> (B closes, click any item)<br>Team says: '+rec+'<div style="columns:3;max-height:75vh;overflow:auto">'+ITEMS.map((k,n)=>'<div data-k="'+k+'" style="cursor:pointer;color:'+(s.m>=PR[k]?'#fff':'#777')+'">'+(n<12?'['+'1234567890-='[n]+'] ':'')+NM[n]+' $'+PR[k]+'</div>').join('')+'</div>'}}
 addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(!on()||t=='INPUT'||t=='TEXTAREA')return;const i=CODES.indexOf(e.code);
- if(e.code=='KeyB'&&rd.st=='cage')tog();else if(open&&e.code=='KeyN'){pg=(pg+1)%Math.ceil(ITEMS.length/12);menu(1)}else if(open&&i>=0){if(buy(get('P'),ITEMS[pg*12+i])){kit();menu(1)}}else return;e.preventDefault();e.stopImmediatePropagation()},true);
+ if(e.code=='KeyB'&&rd.st=='cage')tog();else if(open&&i>=0){if(buy(get('P'),ITEMS[pg*12+i])){kit();menu(1)}}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 const reward=k=>/knife/.test(k)?1500:/870|spas|aa12|sawedoff/.test(k)?900:/mp5|mp7|mp9|mac10|bizon|thompson/.test(k)?600:/barrett/.test(k)?100:300;
 function pay(){for(const u of units()){const f=FRAGS.get(u.id),k=f?f.k:0,d=k-(paid[u.id]||0);if(d>0)get(u.id).m=cap(get(u.id).m+d*reward(u.bg?u.bg.k:hk()||''));paid[u.id]=k}}
 function settle(w){pay();const win=w=='you'?1:0;for(const u of units()){const s=get(u.id),dead=u.id=='P'?pdead||(!win&&PHP<=0):u.id=='N'?GB.pDead||win:u.b.dead;
   if(dead){s.pri=null;s.ar=0;s.n={};s.sec='g_m1911'}s.m=cap(s.m+(u.ally==win?3250:Math.min(3400,1400+500*LS[u.ally])))}
  LS[win]=Math.max(0,LS[win]-1);LS[1-win]=Math.min(4,LS[1-win]+1)}
 const er=endRound;endRound=function(w){const b=rd.st;er(w);if(on()&&b=='fight'&&rd.st=='over')settle(w)};
-const rr=resetRound;resetRound=function(f){if(f){E.clear();LS[0]=LS[1]=0;paid={}}rr(f);pdead=0;if(open)menu(0);if(on()){rd.t=Math.max(rd.t,300);buyAll()}};
+const rr=resetRound;resetRound=function(f){if(f){E.clear();LS[0]=LS[1]=0;paid={}}rr(f);pdead=0;if(open)menu(0);if(on()){bought=VROUND;rd.t=Math.max(rd.t,300);buyAll()}};
+var bought=-1;{const t0=tick;tick=function(){t0();if(on()&&rd.st=='cage'&&bought!==VROUND){bought=VROUND;if(!rd.ps&&!rd.bs){E.clear();LS[0]=LS[1]=0;paid={}}rd.t=Math.max(rd.t,300);buyAll()}}}
 const tk0=tick;tick=function(){tk0();if(!on())return;if(rd.st=='fight'){if(PHP<=0||GB.down||GB.pc)pdead=1;if(open)menu(0)}pay()};
 const fx=gunFixCont;gunFixCont=function(c){fx(c);if(on()&&E.has('P'))fill(c)};
-const lo=gunLoadoutOpen;gunLoadoutOpen=function(){if(!on())return lo();if(rd.st=='cage')tog()};
+const lo=gunLoadoutOpen;window.MCD_LO=lo;gunLoadoutOpen=function(){if(!on())return lo();if(rd.st=='cage')tog()};
 const rg=roleGun;roleGun=function(bg){if(!(bg.eco&&on()))return rg(bg);const k=bg.eco.pri||bg.eco.sec;for(const q of[k,bg.eco.sec])if(bg.a[q]===undefined)bg.a[q]=GUNS[q].mag;return bg.L=k};
 window.MCD_SEC=()=>on()&&BG.eco?BG.eco.sec:null;
 const bn=gunBotNade;gunBotNade=function(k,x,y,z){const s=on()&&BG.eco;if(s&&!(s.n[k]>0))return;const had=BG.np;bn(k,x,y,z);if(s&&!had&&BG.np)s.n[k]--};
@@ -6391,13 +6394,15 @@ const hud=()=>{const on=gm=='gun'&&fight,k=on&&hk(),d=k&&GUNS[k];hp.style.displa
 const F2=n=>F.get('sounds/combat/'+n+'.ogg');let last=0;window.CS2KV=async head=>{const n=head?'headshot_armor_flesh_1':'kevlar_'+(1+Math.random()*8|0),key='cs_'+n;if(!AC||performance.now()-last<120)return;last=performance.now();
  if(!CS[key]){const f=F2(n);if(!f)return;CS[key]=[await AC.decodeAudioData(await f.arrayBuffer())]}snd(key)}}
 const note=t=>{const e=document.getElementById('cs2m');if(e)e.textContent=t};
-async function use(){let n=0;await CS2LOAD();await CS2PLAYERS();for(const k in C){const i=C[k].id,a=F.get('models/'+i+'.tam'),t=F.get('textures/'+i+'.png');if(!a||!t)continue;
+async function use(){let n=0;await CS2LOAD();await CS2PLAYERS();for(const k in C){const i=C[k].id,a=F.get('models/'+i+'.tam'),t=F.get('textures/'+i+'.png');if(!a||!t)continue;note('Loading CS2 '+i+'...');
   try{const cv=document.createElement('canvas'),bm=await createImageBitmap(t);cv.width=cv.height=512;cv.getContext('2d').drawImage(bm,0,0,512,512);bm.close();const tx=new T.CanvasTexture(cv);tx.flipY=false;imgRev++;ready[k]={g:mesh(await a.arrayBuffer()),m:new T.MeshBasicMaterial({map:tx,side:T.DoubleSide})};done[k]=0;GN.sl[k]=0;n++;note('Loading weapon '+n+'…')}catch(e){console.warn(k,e)}}
  window.CS2KNIFE=!!ready.cs_knife;note(n?n+' CS2 weapons loaded':'No CS2 files found: choose the mcduels_cs2 folder')}
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('mcd-cs2',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no});
 const rel=p=>(p.match(/(?:^|\/)((?:models|textures|sounds|players|animations)\/.*)$/)||[])[1];
 const row=document.createElement('p');row.innerHTML='CS2 folder (mcduels_cs2): <input id="cs2d" type="file" webkitdirectory multiple> <label><input id="cs2kb" type="checkbox"> Karambit</label> <span id="cs2m"></span>';
 document.getElementById('txd').appendChild(row);
+{const m=row.querySelector('#cs2m'),b=document.createElement('div');b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:100000;background:#000c;color:#fff;font:13px monospace;padding:6px 10px;border-radius:6px;cursor:pointer';document.body.appendChild(b);b.onclick=()=>row.querySelector('#cs2d').click();let h;
+new MutationObserver(()=>{const s=m.textContent;console.log('[CS2] '+s);clearTimeout(h);b.style.display='block';b.textContent=s;if(/weapons loaded/.test(s))h=setTimeout(()=>b.style.display='none',5000);else if(!/Loading/.test(s))b.textContent=s+' (click to choose the folder)'}).observe(m,{childList:true,characterData:true,subtree:true})}
 const kb=row.querySelector('#cs2kb');kb.checked=localStorage.cs2kb=='1';C.cs_knife.id=kb.checked?'karambit':'knife';kb.onchange=()=>{localStorage.cs2kb=kb.checked?'1':'0';C.cs_knife.id=kb.checked?'karambit':'knife';use()};
 row.querySelector('input').onchange=async e=>{F.clear();for(const f of e.target.files){const p=rel(f.webkitRelativePath||f.name);if(p)F.set(p,f)}
  await use();try{const s=(await db()).transaction('f','readwrite').objectStore('f');s.clear();for(const[p,f]of F)s.put(f,p)}catch(_){}};
@@ -6409,4 +6414,5 @@ const s0=window.MCD_SPREAD;window.MCD_SPREAD=(k,g,still,pel)=>{const a=((window.
  const sp=a.spread[i]+(P.cr?a.crouch:a.stand)[i]+a.move[i]*Math.min(1,v/.23)+(P.og?0:Math.min(.2,a.jump[i]))+pen;
  if(now-at>5)pen=Math.min(.75,pen+a.fire[i]);at=now;return sp}}
 </script>
+<script>{const g=gunBotNade;gunBotNade=function(k,x,y,z){if(gm=='gun'&&GSP&&[GSP.c,GSP.t].some(s=>Math.hypot(N.p[0]-s.x,N.p[2]-s.z)<14)){const n={nade_flash:'fl',nade_he:'he',nade_smoke:'sm',nade_molotov:'mo'}[k];if(n&&BG.nd)BG.nd[n]++;return}return g.apply(this,arguments)}}</script>
 </body></html>
