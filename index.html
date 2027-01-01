@@ -141,6 +141,7 @@ details{margin:8px 0;color:var(--mut)}summary{cursor:pointer;color:var(--fg)}
 <script>addEventListener('keydown',e=>window.MCD_ADMKEY&&MCD_ADMKEY(e),true)</script>
 <script src="mcduels_assets.js" onerror="alert('Put mcduels_assets.js in the same folder as MCDuels.html, with exactly that name.')"></script>
 <script src="mcduels_paths.js"></script>
+<script src="mcduels_cs2.js"></script>
 <script>/*EARLY*/(function(){
 try{localStorage.getItem('x')}catch(e){var m={};try{Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}}}})}catch(e2){}}
 var n=0;addEventListener('error',function(e){var tg=e.target,res=tg&&tg!==window&&tg.tagName==='SCRIPT',msg=res?'Could not load '+(tg.src||'a script')+' (blocked network?)':(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'');
@@ -3050,7 +3051,7 @@ function gunDraw(){const g=GUNS[hk()];if(!g)return;const d=tk+g.dr;GN.de=d;GN.dn
 {const _tt2=ttLines;ttLines=function(k){const L=_tt2(k),g=GUNS[zb(k)];if(g)L.push(['Weight '+g.wt+' kg','g']);return L}}
 // ===== Grenades like CS: left click throws far, right click lobs. HE explodes, the flash blinds whoever is looking at it, smoke blocks sight =====
 const NADES={nade_he:{n:'Grenade',fuse:32,c:0x3a5a2a,ic:'#4a7a3a'},nade_flash:{n:'Flashbang',fuse:30,c:0xd8d8e0,ic:'#c8c8d0'},nade_smoke:{n:'Smoke Grenade',fuse:70,c:0x8a929c,ic:'#7d8a96'},nade_molotov:{n:'Molotov',fuse:35,c:0xd9792b,ic:'#d9792b'}};
-Object.keys(NADES).forEach((k,i)=>{ID[k]=80+i;NAMES[k]=NADES[k].n;POOL.push(k);const c=NADES[k].ic;IC[80+i]=p=>{p(5,5,6,9,c);p(6,4,4,1,c);p(6,3,4,2,'#777');p(9,2,3,1,'#bbb');p(11,3,2,2,'#ddd');p(6,6,1,6,'rgba(255,255,255,.35)');if(i==1)p(5,8,6,2,'#ffd24a');if(i==2)p(5,9,6,2,'#e8e8e8');if(i==0){p(5,8,6,1,'#2f4a22');p(5,11,6,1,'#2f4a22')}}});
+Object.keys(NADES).forEach((k,i)=>{ID[k]=200+i;NAMES[k]=NADES[k].n;POOL.push(k);const c=NADES[k].ic;IC[200+i]=p=>{p(5,5,6,9,c);p(6,4,4,1,c);p(6,3,4,2,'#777');p(9,2,3,1,'#bbb');p(11,3,2,2,'#ddd');p(6,6,1,6,'rgba(255,255,255,.35)');if(i==1)p(5,8,6,2,'#ffd24a');if(i==2)p(5,9,6,2,'#e8e8e8');if(i==0){p(5,8,6,1,'#2f4a22');p(5,11,6,1,'#2f4a22')}}});
 var GRN=[],SMK=[],GFL={t:0,end:0};const GRG=new T.SphereGeometry(.11,8,6),SMG=new T.IcosahedronGeometry(1,1);
 SFX.flashbang=(o,t)=>{nz(o,t,.3,.8,6500,2500,2,'highpass');tn(o,t,1.4,.2,3800,3800,'sine')};SFX.smokepop=(o,t)=>nz(o,t,.7,.4,1800,400,.8);
 // ===== thrown grenades: a ball for the HE, a can for flash, smoke and molotov, wrapped in the item picture =====
@@ -4754,7 +4755,7 @@ GUNS.g_minigun.wt=12;GUNS.g_m249.wt=7.5;GPRI.push('g_minigun','g_m249');
   const PRI_ALL = GPRI.slice(), SEC_ALL = GSEC.slice(), BOT_ALL = BGK.slice();
   window.GUN_ALL = { pri: PRI_ALL, sec: SEC_ALL };
   let menuTab = 'guns';
-  window.MCD_ADMKEY=e=>{if(e.code!='KeyN'||e.repeat||gm!='gun'||!fight||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(ldOpen)return gunLoadoutClose();menuTab='admin';const c=gunCanOpen;gunCanOpen=()=>true;try{(window.MCD_LO||gunLoadoutOpen)();gunLoadoutRender()}finally{gunCanOpen=c}};
+  window.MCD_ADMKEY=e=>{if(e.code!='KeyN'||e.repeat||gm!='gun'||!fight||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(ldOpen&&menuTab=='admin')return gunLoadoutClose();if(ldOpen){menuTab='admin';return gunLoadoutRender()}menuTab='admin';const c=gunCanOpen;gunCanOpen=()=>true;try{(window.MCD_LO||gunLoadoutOpen)();gunLoadoutRender()}finally{gunCanOpen=c}};
   try {
     const q = JSON.parse(localStorage.getItem('mcdad') || '{}');
     if (+q.a >= 0) GBA = Math.min(20, +q.a | 0);
@@ -6289,11 +6290,14 @@ function buyAll(){const U=units(),pistol=rd.ps+rd.bs==0;
  kit()}
 function fill(c){const s=get('P');c.HB.fill(null);c.HB[0]=s.sec;c.HB[1]=s.pri;NADE.forEach((k,i)=>c.HB[2+i]=s.n[k]>0?k:null);if(c.MI)c.MI.fill(null)}
 function kit(){fill({HB,MI});OH=null;for(const k of[HB[0],HB[1]])if(k)GN.a[k]=GUNS[k].mag;imgRev++}
-let tAt=0;const tog=()=>{const n=performance.now();if(n-tAt<60)return;tAt=n;menu(!open)};
-function menu(v){open=v;if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgba(0,0,0,.85);color:#fff;font:15px monospace;padding:12px 18px;border-radius:8px';document.body.appendChild(el);el.onclick=e=>{const k=e.target.dataset.k;if(k&&buy(get('P'),k)){kit();menu(1)}}}
- el.style.display=v?'block':'none';if(v){const s=get('P');el.innerHTML='<b>Buy: $'+s.m+'</b> (B closes, click any item)<br>Team says: '+rec+'<div style="columns:3;max-height:75vh;overflow:auto">'+ITEMS.map((k,n)=>'<div data-k="'+k+'" style="cursor:pointer;color:'+(s.m>=PR[k]?'#fff':'#777')+'">'+(n<12?'['+'1234567890-='[n]+'] ':'')+NM[n]+' $'+PR[k]+'</div>').join('')+'</div>'}}
+let tAt=0;const tog=()=>{const n=performance.now();if(n-tAt<60)return;tAt=n;cat=-1;menu(!open)};
+function menu(v){open=v;if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgba(0,0,0,.85);color:#fff;font:15px monospace;padding:12px 18px;border-radius:8px';document.body.appendChild(el);el.onclick=e=>{const k=e.target.dataset.k,c=e.target.dataset.c;if(c!==undefined){cat=+c;return menu(1)}if(k&&buy(get('P'),k)){kit();menu(1)}}}
+ el.style.display=v?'block':'none';if(v){const s=get('P');const num=n=>'['+'1234567890'[n]+'] ',row=(a,t,c)=>'<div '+a+' style="cursor:pointer;color:'+c+'">'+t+'</div>';
+el.innerHTML='<b>Buy: $'+s.m+'</b> (B closes)<br>Team says: '+rec+(cat<0?CATS.map((c,n)=>row('data-c="'+n+'"',num(n)+c[0],'#fff')).join(''):'<br><b>'+CATS[cat][0]+'</b>'+CATS[cat][1]().map((k,n)=>row('data-k="'+k+'"',num(n)+NM[ITEMS.indexOf(k)]+' $'+PR[k],s.m>=PR[k]?'#fff':'#777')).join('')+row('data-c="-1"','[-] Back','#9cf'))}}
+let cat=-1;const by=f=>()=>ITEMS.filter(f),PIS=k=>/m1911|desert|colt|wesson/.test(k)||!!CS2SEC[k],SMGR=/mp5|thompson|mac10|mp9|mp7|p90|bizon/,SHR=/870|spas|aa12|sawedoff/,SNR=/barrett|winchester|springfield|scar/,MGR=/m249|negev/,
+CATS=[['Pistols',by(PIS)],['SMGs',by(k=>SMGR.test(k))],['Shotguns',by(k=>SHR.test(k))],['Rifles',by(k=>/^g_/.test(k)&&!PIS(k)&&![SMGR,SHR,SNR,MGR].some(r=>r.test(k)))],['Snipers',by(k=>SNR.test(k))],['Machine guns',by(k=>MGR.test(k))],['Armor and utility',by(k=>k=='armor'||/^nade/.test(k))]];
 addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(!on()||t=='INPUT'||t=='TEXTAREA')return;const i=CODES.indexOf(e.code);
- if(e.code=='KeyB'&&rd.st=='cage')tog();else if(open&&i>=0){if(buy(get('P'),ITEMS[pg*12+i])){kit();menu(1)}}else return;e.preventDefault();e.stopImmediatePropagation()},true);
+ if(e.code=='KeyB'&&rd.st=='cage')tog();else if(open&&i>=0){if(cat<0){if(i<CATS.length)cat=i}else if(i==10)cat=-1;else{const k=CATS[cat][1]()[i];if(k&&buy(get('P'),k))kit()}menu(1)}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 const reward=k=>/knife/.test(k)?1500:/870|spas|aa12|sawedoff/.test(k)?900:/mp5|mp7|mp9|mac10|bizon|thompson/.test(k)?600:/barrett/.test(k)?100:300;
 function pay(){for(const u of units()){const f=FRAGS.get(u.id),k=f?f.k:0,d=k-(paid[u.id]||0);if(d>0)get(u.id).m=cap(get(u.id).m+d*reward(u.bg?u.bg.k:hk()||''));paid[u.id]=k}}
 function settle(w){pay();const win=w=='you'?1:0;for(const u of units()){const s=get(u.id),dead=u.id=='P'?pdead||(!win&&PHP<=0):u.id=='N'?GB.pDead||win:u.b.dead;
@@ -6367,7 +6371,7 @@ const z1=()=>{const m=HP.g[0]&&HP.g[0].children[0],w=m&&m.getObjectByName('weapo
 (function loop(){z1();requestAnimationFrame(loop)})();
 window.CS2GUN=(mg,k,p)=>{const c=(clips[C[k]&&C[k].id+'/reload']||clips[C[k]&&C[k].id+'/reload_shell']),w=mg.parent;if(c&&c.weapon&&c.weapon.length&&w.name=='weapon'){const n=c.weapon.length;pose(w,c.weapon[Math.max(0,Math.min(n-1,Math.floor(p*n)))],c.weapon[0])}}}
 { // pack player models on the bot and third-person rigs
-const sets=[];window.CS2PLAYERS=async()=>{if(sets.length)return;
+const sets=[];window.CS2PLAYERS=async()=>{return;
  for(const[root,rig]of[[NG,ZR.ng],[PMD,ZR.pm]]){const own=[];for(const p of[root,...rig.h,...rig.a.flat(),...rig.l.flat()])for(const c of p.children)if(c.isMesh)own.push(c);const made={};
   for(const t of['ct','t']){const tf=F.get('players/'+t+'_atlas.png');if(!tf)return;const tx=new T.TextureLoader().load(URL.createObjectURL(tf));tx.flipY=false;const mt=new T.MeshBasicMaterial({map:tx,side:T.DoubleSide});made[t]=[];
    const put=async(name,parent,sc,y,x=0,rz=0)=>{const f=F.get('players/'+t+'_'+name+'.tam');if(!f)return;for(const g of mesh(await f.arrayBuffer()))if(g){const m=new T.Mesh(g,mt);m.scale.setScalar(sc);m.position.set(x,y,0);m.rotation.z=rz;m.userData.gl=1;parent.add(m);made[t].push(m)}};
@@ -6406,7 +6410,7 @@ new MutationObserver(()=>{const s=m.textContent;console.log('[CS2] '+s);clearTim
 const kb=row.querySelector('#cs2kb');kb.checked=localStorage.cs2kb=='1';C.cs_knife.id=kb.checked?'karambit':'knife';kb.onchange=()=>{localStorage.cs2kb=kb.checked?'1':'0';C.cs_knife.id=kb.checked?'karambit':'knife';use()};
 row.querySelector('input').onchange=async e=>{F.clear();for(const f of e.target.files){const p=rel(f.webkitRelativePath||f.name);if(p)F.set(p,f)}
  await use();try{const s=(await db()).transaction('f','readwrite').objectStore('f');s.clear();for(const[p,f]of F)s.put(f,p)}catch(_){}};
-(async()=>{try{const s=(await db()).transaction('f').objectStore('f'),all=q=>new Promise(ok=>q.onsuccess=()=>ok(q.result));const[K,V]=await Promise.all([all(s.getAllKeys()),all(s.getAll())]);K.forEach((k,i)=>F.set(k,V[i]));if(F.size)await use();else note('Not loaded yet')}catch(_){note('Not loaded yet')}})()}
+(async()=>{try{if(window.CS2PACK){for(const[n,d]of Object.entries(CS2PACK))F.set(n,new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]));return await use()}const s=(await db()).transaction('f').objectStore('f'),all=q=>new Promise(ok=>q.onsuccess=()=>ok(q.result));const[K,V]=await Promise.all([all(s.getAllKeys()),all(s.getAll())]);K.forEach((k,i)=>F.set(k,V[i]));if(F.size)await use();else note('Not loaded yet')}catch(_){note('Not loaded yet')}})()}
 { // pack accuracy: stance, movement, jumping and build-up while firing
 let v=0,x=null,pen=0,at=0;const t0=tick;tick=function(){t0();if(x){const s=Math.hypot(P.p[0]-x[0],P.p[2]-x[1]);v=s<1?s:0}x=[P.p[0],P.p[2]]};
 const s0=window.MCD_SPREAD;window.MCD_SPREAD=(k,g,still,pel)=>{const a=((window.CS2||{})[k]||{}).a;if(!a)return s0(k,g,still,pel);
